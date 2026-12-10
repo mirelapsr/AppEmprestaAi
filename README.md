@@ -6,6 +6,140 @@ Mirela Rodrigues - Data: 03/11/2026 | Revisão v1.2: 05/11/2026
 
 ---
 
+## Como executar o projeto
+
+O sistema tem três camadas, cada uma em sua pasta:
+
+| Pasta | Camada | Tecnologia | Endereço local |
+|---|---|---|---|
+| [`database/`](database/) | Banco de dados | PostgreSQL 13+ | `localhost:5432` |
+| [`backend/`](backend/) | API REST | Python 3.11+ · FastAPI · SQLAlchemy | http://localhost:8000 (documentação em `/docs`) |
+| [`frontend/`](frontend/) | Interface web | Node 18+ · React 19 · Vite | http://localhost:5173 |
+
+Os comandos abaixo são para o **PowerShell** (Windows). No Linux/macOS, as diferenças aparecem em comentário.
+
+### 1. Banco de dados
+
+Crie o banco e rode os scripts **nesta ordem**: primeiro a estrutura, depois os dados de exemplo.
+
+```powershell
+# Na raiz do repositório. O psql pedirá a senha do usuário postgres.
+createdb -U postgres emprestaai
+psql -U postgres -d emprestaai -f database/schema.sql
+psql -U postgres -d emprestaai -f database/seed.sql
+```
+
+> Se `createdb`/`psql` não forem reconhecidos, adicione `C:\Program Files\PostgreSQL\<versão>\bin` ao `PATH`.
+> Os dois scripts podem ser executados de novo a qualquer momento: `schema.sql` recria as tabelas do zero e `seed.sql` recria o usuário de teste.
+
+### 2. Backend (API FastAPI)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+Copy-Item .env.example .env           # Linux/macOS: cp .env.example .env
+```
+
+Abra `backend/.env` e ajuste:
+
+| Variável | O que colocar |
+|---|---|
+| `DATABASE_URL` | `postgresql+psycopg://postgres:<sua-senha>@localhost:5432/emprestaai` |
+| `SECRET_KEY` | Uma chave aleatória com 32+ caracteres. Gere com `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
+| `CORS_ORIGINS` | Mantenha `http://localhost:5173` (endereço do frontend) |
+| `DEMO_MODE` | `true` para **simular datas futuras** (testar atrasos e lembretes). Em produção, `false`: o frontend esconde o controle de data simulada e a API recusa datas futuras. Datas passadas valem sempre |
+
+**Datas dos registros.** Empréstimo, devolução e perda podem ser registrados hoje ou numa data passada (para lançar o histórico de antes de usar o sistema), nunca no futuro. Devolução e perda não podem ser anteriores à data do empréstimo, e o prazo vem pelo menos 1 dia depois da saída (RN07). Um empréstimo antigo cujo prazo já passou aparece direto como **Atrasado**.
+
+O login é bloqueado por 15 minutos após 5 senhas erradas para o mesmo e-mail, e o cadastro aceita até 10 contas por hora a partir da mesma conexão (ajustáveis por `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES` e `REGISTER_MAX_PER_HOUR`).
+
+Suba a API (ainda dentro de `backend/`, com o ambiente virtual ativo):
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+Para conferir, abra http://localhost:8000/health. A resposta deve ser `{"status": "ok", "database": "ok"}`. Se aparecer `"database": "indisponível"`, revise o `DATABASE_URL`.
+
+### 3. Frontend (React)
+
+Em **outro terminal**, a partir da raiz do repositório:
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env           # Linux/macOS: cp .env.example .env
+npm run dev
+```
+
+O `.env` do frontend só tem `VITE_API_URL=http://localhost:8000`. Se a API estiver em outro endereço, ajuste esse valor e reinicie o `npm run dev`.
+
+Acesse **http://localhost:5173**.
+
+### 4. Usuário de teste
+
+| Campo | Valor |
+|---|---|
+| E-mail | `dono@example.com` |
+| Senha | `emprestaai123` |
+
+O `seed.sql` calcula todas as datas a partir do dia em que é executado, então os cenários continuam válidos em qualquer data. Ele já deixa no banco:
+
+- um empréstimo **Atrasado há 38 dias**, com a sugestão de "Declarar como Perdido";
+- um empréstimo **Ativo com 1 renovação**;
+- um conjunto **Atrasado com devolução parcial**;
+- devoluções com **Dano Leve** e **Dano Grave**;
+- um objeto **Perdido** e outro **Perdido e depois Recuperado**;
+- um amigo **arquivado** e outro **anonimizado (LGPD)**;
+- um objeto **arquivado**.
+
+### 5. Testes automatizados (backend)
+
+Os testes exercitam a API de ponta a ponta contra um PostgreSQL real, porque parte das regras vive nos triggers do `schema.sql`. Eles usam um **banco separado**, cujo nome precisa terminar em `_test`: o schema é recriado do zero a cada execução, então os testes se recusam a rodar em qualquer outro banco.
+
+Crie o banco de teste uma única vez:
+
+```powershell
+createdb -U postgres -O <usuario-do-DATABASE_URL> emprestaai_test
+```
+
+Depois, dentro de `backend/` e com o ambiente virtual ativo:
+
+```powershell
+pip install -r requirements-dev.txt
+$env:TEST_DATABASE_URL = "postgresql://<usuario>:<senha>@localhost:5432/emprestaai_test"   # Linux/macOS: export TEST_DATABASE_URL=...
+pytest
+```
+
+No GitHub, o workflow `.github/workflows/backend-tests.yml` roda a mesma suíte a cada push ou pull request que altere `backend/` ou `database/`, com um PostgreSQL próprio.
+
+### Roteiro rápido para demonstrar as regras de negócio
+
+Algumas regras são **prevenidas** pela interface (o botão fica desabilitado ou a opção não aparece). As que dependem do servidor aparecem como aviso no topo do modal da ação, com a mensagem da API e a regra entre parênteses.
+
+| Regra | Como provocar |
+|---|---|
+| Limite de 3 renovações (RN11) | Em *Empréstimos*, renove o "Clean Code" mais duas vezes, aumentando o prazo a cada vez (ex.: 30 e depois 60 dias). A ficha passa a mostrar **3/3** e o botão *Renovar* fica desabilitado. |
+| Renovação que não amplia o prazo (RN12) | Renove um empréstimo com menos dias do que já faltam para o vencimento. O modal avisa que nada foi registrado. |
+| Prazo acumulado acima de 365 dias (RN07) | Renove com 365 dias um empréstimo que saiu antes de hoje. O modal informa a data-limite permitida. |
+| Exclusão de objeto com histórico (RN03) | Em *Acervo*, tente excluir um objeto que já foi emprestado. O modal explica o bloqueio e passa a oferecer **Arquivar**. |
+| Objeto Inutilizado (RN01/RN14) | Edite um objeto disponível para a conservação "Inutilizado". A ficha mostra o aviso e o objeto some da lista de *Novo empréstimo* até a conservação ser editada de novo. |
+| Data simulada | Use o controle de data no topo para "avançar o tempo" e ver atrasos e lembretes sem alterar o relógio do computador. |
+
+### Problemas comuns
+
+| Sintoma | Causa provável |
+|---|---|
+| "Não foi possível conectar ao servidor" na tela de login | A API não está rodando ou o `VITE_API_URL` aponta para o endereço errado. |
+| "O banco de dados está indisponível no momento" | O PostgreSQL está parado ou o `DATABASE_URL` está incorreto. |
+| Erro de CORS no console do navegador | O endereço do frontend não está listado em `CORS_ORIGINS` no `backend/.env`. |
+| `SECRET_KEY` rejeitada ao subir a API | A chave tem menos de 32 caracteres. |
+| `Activate.ps1` bloqueado pelo PowerShell | Rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` uma vez. |
+
+---
+
 ## 1. Visão
 Pessoas que costumam emprestar objetos pessoais (como livros, ferramentas e jogos) para amigos e frequentemente perdem o controle desses pertences ou do prazo de devolução. O Empresta Aí é um projeto de produto focado no Dono do objeto, com o propósito de organizar e registrar empréstimos, controlar prazos e lembrar sobre pendências. Com a solução, o usuário obtém histórico transparente de empréstimos, minimiza perdas permanentes e mantém uma relação saudável e organizada com seus contatos.
 

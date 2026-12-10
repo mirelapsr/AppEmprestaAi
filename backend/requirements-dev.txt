@@ -1,0 +1,5 @@
+# Dependências de desenvolvimento e testes:  pip install -r requirements-dev.txt
+-r requirements.txt
+pytest>=8.0
+# Cliente HTTP usado pelo TestClient do FastAPI
+httpx2>=2.0

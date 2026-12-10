@@ -19,8 +19,13 @@ LACUNAS ENCONTRADAS
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FFF7E6">
   <title>Empresta Aí — Acervo pessoal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
     :root {
+      --font-display: 'Special Elite', 'Courier New', monospace;
+      --font-body: 'Courier Prime', 'Courier New', monospace;
       color-scheme: light;
       --paper: #FFF7E6;
       --paper-deep: #f3ead6;
@@ -33,13 +38,15 @@ LACUNAS ENCONTRADAS
       --white: #fffdf8;
       --success: #315a45;
       --shadow: 0 12px 30px rgba(74, 44, 42, .08);
-      font-family: "Trebuchet MS", Arial, sans-serif;
+      font-family: var(--font-body);
       color: var(--ink);
       background: var(--paper);
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); }
     button, input, select, textarea { font: inherit; }
+    body, button, input, select, textarea { font-family: var(--font-body); }
+    h1, h2, h3, .loan-title, .record-title, .record-subtitle { font-family: var(--font-display); }
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
       outline: 3px solid var(--rose); outline-offset: 2px;
@@ -47,9 +54,9 @@ LACUNAS ENCONTRADAS
     .shell { max-width: 1240px; margin: auto; padding: 24px clamp(14px, 3vw, 36px) 48px; }
     .topline { display:flex; align-items:center; justify-content:space-between; gap:18px; border-bottom:1px solid var(--line); padding-bottom:16px; }
     .brand { display:flex; gap:13px; align-items:center; }
-    .brand-mark { width:46px; height:46px; border:2px solid var(--rose); border-radius:50%; display:grid; place-items:center; color:var(--rose); font-family:Georgia,serif; font-size:22px; }
-    h1,h2,h3,.serif { font-family: Georgia, "Times New Roman", serif; }
-    h1 { font-size:clamp(25px,4vw,36px); margin:0; letter-spacing:-.7px; }
+    .brand-mark { width:46px; height:46px; border:2px solid var(--rose); border-radius:50%; display:grid; place-items:center; color:var(--rose); font-family:var(--font-display); font-size:20px; }
+    h1,h2,h3,.serif { font-family: var(--font-display); font-weight:400; }
+    h1 { font-size:clamp(26px,4vw,38px); margin:0; letter-spacing:.01em; }
     .subtitle { color:var(--muted); font-size:13px; margin-top:3px; }
     .date-control { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
     .date-label { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
@@ -75,8 +82,9 @@ LACUNAS ENCONTRADAS
     .section-head p { margin:5px 0 0; color:var(--muted); font-size:14px; }
     .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:21px; }
     .stat { border:1px solid var(--line); border-radius:12px; padding:15px 16px; background:var(--white); box-shadow:var(--shadow); }
-    .stat span { display:block; font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
-    .stat strong { display:block; font: bold 27px Georgia,serif; margin-top:6px; }
+    .stat span { display:block; font-family:var(--font-display); font-size:14px; color:var(--rose-dark); text-transform:uppercase; letter-spacing:.06em; }
+    .stat strong { display:block; font: 700 28px var(--font-body); margin-top:6px; }
+    .notice strong, .reminder-row strong { font-family:var(--font-body); }
     .stat small { color:var(--muted); }
     .tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
     .tools input[type="search"], .tools select { min-height:42px; }
@@ -86,13 +94,89 @@ LACUNAS ENCONTRADAS
     .tools select { width:auto; min-width:160px; }
     .paper-card { position:relative; background:var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); }
     .paper-card:before { content:""; position:absolute; top:-7px; left:24px; width:36px; height:13px; border:1px solid #7d756b; border-radius:4px 4px 2px 2px; background:linear-gradient(90deg,#d9d4c8,#fff,#b8b2a7); transform:rotate(-4deg); }
-    .loan-list { display:grid; gap:12px; }
-    .loan-card { padding:17px 18px 15px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 18px; }
-    .loan-title { margin:0; font: bold 20px Georgia,serif; }
-    .loan-meta { display:flex; flex-wrap:wrap; gap:8px 17px; color:var(--muted); font-size:13px; margin-top:9px; }
-    .loan-meta b { color:var(--ink); }
-    .loan-card .status { align-self:start; justify-self:end; }
-    .loan-card .actions { grid-column:1 / -1; display:flex; gap:7px; flex-wrap:wrap; border-top:1px dashed var(--line); padding-top:12px; }
+    /* Ficha de objeto (cartão de biblioteca) — renderLoans. Grade 3/2/1 por linha; cantos retos. */
+    .loan-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:stretch; }
+    .loan-list > .empty { grid-column:1 / -1; }
+    .loan-card { container:ficha / inline-size; min-width:0; display:flex; flex-direction:column; gap:12px; background:var(--white); border:1px solid var(--line); border-radius:0; box-shadow:var(--shadow); padding:14px 18px 16px; }
+    .ficha-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; }
+    .ficha-top .status { margin-left:auto; }
+    .ficha-number { font-size:12px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+    .ficha-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:14px; padding-bottom:12px; border-bottom:1px solid var(--ink); }
+    .ficha-titles { min-width:0; }
+    .record-title { margin:0; font-size:26px; font-weight:400; line-height:1.05; letter-spacing:.05em; color:var(--ink); }
+    .loan-title.record-subtitle { margin:8px 0 0; font-size:16px; font-weight:400; line-height:1.25; color:var(--rose-dark); overflow-wrap:anywhere; }
+    /* Empréstimos: nome do objeto como título principal + foto retangular ampliada à direita. */
+    /* Título começa no topo, ao lado da foto vertical (3:4); a foto define a altura do cabeçalho. */
+    /* A coluna de títulos estica até a linha divisória; a situação/atraso fica encostada nela. */
+    .ficha-head.loan-head { grid-template-columns:minmax(0,1fr) minmax(0,34%); align-items:stretch; gap:16px; }
+    .loan-head .ficha-titles { display:flex; flex-direction:column; align-items:flex-start; padding-top:2px; }
+    .loan-head .loan-object-title { margin:8px 0 0; font-family:var(--font-display); font-size:22px; font-weight:400; line-height:1.2; letter-spacing:.01em; color:var(--ink); overflow-wrap:break-word; hyphens:auto; text-wrap:balance; }
+    .loan-description { margin:6px 0 0; font-family:var(--font-body); font-size:12px; font-weight:400; line-height:1.4; letter-spacing:.01em; color:var(--muted); overflow-wrap:anywhere; }
+    .loan-description + .loan-description { margin-top:2px; }
+    .loan-head-status { margin-top:auto; padding-top:10px; max-width:100%; }
+    .loan-head-status .status { white-space:normal; max-width:100%; line-height:1.25; }
+    /* Foto sobe até a borda superior do card (anula o padding-top); o clipe prende foto e card pela borda. */
+    .loan-head .ficha-photo { width:100%; height:auto; aspect-ratio:3 / 4; margin:-14px 0 0; align-self:start; }
+    /* Faixa horizontal contínua de encerramento/metadados, abaixo das colunas. */
+    .ficha-meta { display:flex; flex-wrap:wrap; gap:4px 14px; margin:-4px 0 0; padding:7px 0 6px; border-bottom:1px solid var(--line); font-size:12px; color:var(--muted); }
+    .ficha-meta b { color:var(--ink); font-weight:700; }
+    /* Moldura da foto, presa por um clipe de metal (CSS puro). */
+    .ficha-photo { position:relative; margin:12px 0 0; width:112px; height:84px; flex:none; padding:5px; border:1px solid var(--line); border-radius:0; background:var(--paper); box-shadow:0 3px 8px rgba(74,44,42,.16); }
+    .ficha-photo-frame { width:100%; height:100%; display:grid; place-items:center; overflow:hidden; }
+    .ficha-photo img { display:block; width:100%; height:100%; object-fit:contain; }
+    .ficha-photo-empty { font-size:11px; line-height:1.25; color:var(--muted); text-align:center; }
+    .ficha-photo-empty b { display:block; font-family:var(--font-display); font-size:20px; font-weight:400; color:var(--line); }
+    .ficha-photo.is-empty { border-style:dashed; box-shadow:none; }
+    .ficha-clip { position:absolute; top:-15px; right:14px; width:46px; height:25px; transform:rotate(-5deg); filter:drop-shadow(0 2px 1.5px rgba(40,25,20,.35)); pointer-events:none; }
+    .ficha-clip::before { content:""; position:absolute; left:9px; right:9px; top:0; height:15px; border:2.5px solid #8d8371; border-bottom:0; border-radius:3px 3px 0 0; }
+    .ficha-clip::after { content:""; position:absolute; left:0; right:0; bottom:0; height:13px; background:linear-gradient(180deg,rgba(255,255,255,.75) 0 2px,transparent 2px),linear-gradient(180deg,#e6dfcf 0%,#b6ab95 48%,#8a7f6b 100%); clip-path:polygon(0 0,100% 0,93% 100%,7% 100%); }
+    /* Três colunas de largura idêntica; rótulo e linhas com altura fixa — o texto nunca quebra linha. */
+    .ficha-cols { --ficha-label-h:34px; --ficha-line-h:32px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }
+    .ficha-col { min-width:0; padding:0 10px; }
+    .ficha-col:first-child { padding-left:0; }
+    .ficha-col:last-child { padding-right:0; }
+    .ficha-col + .ficha-col { border-left:1px solid var(--ink); }
+    .ficha-label { height:var(--ficha-label-h); display:flex; align-items:flex-end; overflow:hidden; font-size:13px; font-weight:700; line-height:1.2; color:var(--rose-dark); padding-bottom:3px; }
+    .ficha-lines { list-style:none; margin:0; padding:0; }
+    .ficha-lines li { height:var(--ficha-line-h); padding:9px 0 3px; border-bottom:1px solid var(--line); font-size:13px; line-height:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ficha-lines li.main { font-size:14px; font-weight:700; color:var(--ink); }
+    .ficha-lines li.note { color:var(--muted); font-size:12px; }
+    .loan-card .callout { margin-top:0; }
+    .loan-card .actions { margin-top:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding-top:4px; }
+    .loan-card .actions .button { display:flex; align-items:center; justify-content:center; min-height:42px; padding:6px 10px; border:1px solid var(--ink); border-radius:0; background:transparent; color:var(--ink); font-family:var(--font-body); font-size:13px; font-weight:700; line-height:1.2; text-align:center; transform:none; }
+    .loan-card .actions .button:last-child:nth-child(odd) { grid-column:1 / -1; }
+    /* Meu acervo: mesma ficha, cabeçalho com nome, categoria e conservação em estrelas. */
+    .acervo-title { font-size:22px; letter-spacing:.02em; line-height:1.15; overflow-wrap:anywhere; }
+    .acervo-category { margin:6px 0 0; font-size:13px; color:var(--muted); }
+    .acervo-condition { margin:8px 0 4px; font-size:13px; color:var(--ink); }
+    .sparkles { display:flex; gap:3px; }
+    .sparkle { width:17px; height:17px; fill:none; stroke:var(--ink); stroke-width:1.1; stroke-linejoin:miter; }
+    .sparkle.on { fill:var(--ink); }
+    .loan-card .actions .button:hover { background:var(--paper-deep); }
+    .loan-card .actions .button.danger { color:var(--rose-dark); }
+    .loan-card .actions .button.danger:hover { background:var(--blush); }
+    .loan-card .actions .button:disabled:hover { background:transparent; }
+    @container ficha (max-width:320px) {
+      .record-title { font-size:23px; }
+      .loan-head .loan-object-title { font-size:19px; }
+      .ficha-head.loan-head { grid-template-columns:minmax(0,1fr) minmax(0,36%); gap:12px; }
+      .ficha-photo { width:92px; height:70px; }
+      .loan-head .ficha-photo { width:100%; height:auto; }
+      .ficha-col { padding:0 7px; }
+      .ficha-label { font-size:12px; }
+      .ficha-lines li.main { font-size:13px; }
+      .loan-card .actions .button { font-size:12px; }
+    }
+    @container ficha (max-width:270px) {
+      .ficha-photo { width:72px; height:56px; }
+      .loan-head .ficha-photo { width:100%; height:auto; }
+      .loan-head .loan-object-title { font-size:17px; }
+      .ficha-col { padding:0 5px; }
+      .ficha-label { font-size:11px; }
+      .ficha-lines li, .ficha-lines li.main { font-size:11px; }
+    }
+    /* Padrão reto global: nenhum elemento com cantos arredondados. */
+    *, *::before, *::after { border-radius:0 !important; }
     .status { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--rose); border-radius:999px; padding:6px 10px; font-size:12px; font-weight:800; white-space:nowrap; }
     .status.active { background:var(--blush); color:var(--ink); }
     .status.late { background:var(--rose); color:var(--paper); }
@@ -104,7 +188,7 @@ LACUNAS ENCONTRADAS
     .status.info { background:var(--paper); color:var(--ink); }
     .callout { font-size:13px; margin-top:10px; color:var(--rose-dark); font-weight:700; }
     .empty { border:1px dashed #9a8175; border-radius:12px; padding:30px 18px; text-align:center; color:var(--muted); background:rgba(255,253,248,.65); }
-    .empty strong { color:var(--ink); display:block; font: bold 19px Georgia,serif; margin-bottom:5px; }
+    .empty strong { color:var(--ink); display:block; font: 400 19px var(--font-display); margin-bottom:5px; }
     .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
     .entity-card { padding:18px; overflow:hidden; }
     .entity-card h3 { margin:0 0 7px; font-size:20px; }
@@ -149,10 +233,13 @@ LACUNAS ENCONTRADAS
       .date-control { justify-content:flex-start; }
       .stats { grid-template-columns:repeat(2,1fr); }
       .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .loan-card { grid-template-columns:1fr; }
-      .loan-card .status { justify-self:start; grid-row:1; }
-      .loan-card .loan-main { grid-row:2; }
       .reminders { grid-template-columns:1fr; }
+    }
+    @media (max-width:1080px) {
+      .loan-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:680px) {
+      .loan-list { grid-template-columns:1fr; }
     }
     @media (max-width:480px) {
       .shell { padding:16px 13px 34px; }
@@ -164,7 +251,6 @@ LACUNAS ENCONTRADAS
       .section-head .button { width:100%; }
       .history-controls, .field-row { grid-template-columns:1fr; }
       .tools select { flex:1 1 100%; width:100%; }
-      .loan-card .actions .button { flex:1 1 auto; }
     }
   </style>
 </head>
@@ -208,9 +294,6 @@ LACUNAS ENCONTRADAS
       <div class="stats" id="stats"></div>
       <div class="tools">
         <input class="search" type="search" id="loan-search" placeholder="Buscar por objeto ou contato..." aria-label="Buscar por objeto ou contato">
-        <select id="loan-filter" aria-label="Filtrar empréstimos por situação">
-          <option value="Todos">Todas as situações</option><option value="Ativo">Ativos</option><option value="Atrasado">Atrasados</option><option value="Encerrado">Encerrados</option><option value="Perdido">Perdidos</option>
-        </select>
       </div>
       <div class="loan-list" id="loan-list"></div>
     </section>
@@ -221,7 +304,7 @@ LACUNAS ENCONTRADAS
         <button class="button" type="button" id="new-object">＋ Cadastrar objeto</button>
       </div>
       <div class="tools"><input class="search" type="search" id="object-search" placeholder="Buscar no acervo..." aria-label="Buscar objeto"></div>
-      <div class="grid" id="object-list"></div>
+      <div class="loan-list" id="object-list"></div>
     </section>
 
     <section id="panel-friends" role="tabpanel" hidden>
@@ -365,10 +448,48 @@ LACUNAS ENCONTRADAS
       return `<div class="modal-actions"><button class="button ghost" type="button" data-close-modal>${cancel}</button><button class="button" type="submit">${confirm}</button></div>`;
     }
 
+    // Ficha (cartão de biblioteca), partes compartilhadas por Empréstimos e Meu acervo.
+    // Coluna com linhas próprias: items = [{ text, cls }]; completa com linhas vazias até minLines.
+    // Descrição exibida sob o nome do objeto. Reaproveita anotações já salvas (inclusive de versões
+    // anteriores do localStorage): observação do empréstimo > descrição do objeto > saldo pendente de devolução parcial.
+    const NOTE_KEYS = ["description", "descricao", "note", "notes", "observation", "observacao", "obs", "details", "detalhes"];
+    function firstNote(source) {
+      for (const key of NOTE_KEYS) { const value = String(source?.[key] ?? "").trim(); if (value) return value; }
+      return "";
+    }
+    function loanDescriptionLines(loan, object) {
+      const lines = [];
+      const text = firstNote(loan) || firstNote(object);
+      if (text) lines.push(text);
+      const partial = ["Ativo","Atrasado"].includes(getStatus(loan)) && [...(loan.adjustments || [])].reverse().find(a => a.type === "Devolução Parcial" && a.description);
+      if (partial) lines.push(`Saldo pendente: ${String(partial.description).trim()}`);
+      return lines;
+    }
+    function fichaColumn(label, items, minLines = 4) {
+      const lines = items.map(({ text, cls = "" }) => `<li class="${cls}" title="${text}">${text}</li>`);
+      while (lines.length < minLines) lines.push(`<li class="blank" aria-hidden="true"></li>`);
+      return `<div class="ficha-col"><div class="ficha-label">${label}</div><ul class="ficha-lines">${lines.join("")}</ul></div>`;
+    }
+    // Moldura da foto com clipe de metal decorativo (span.ficha-clip, desenhado em CSS).
+    function fichaPhoto(object) {
+      const clip = `<span class="ficha-clip" aria-hidden="true"></span>`;
+      const empty = hidden => `<span class="ficha-photo-empty"${hidden ? " hidden" : ""}><b aria-hidden="true">▢</b>sem foto</span>`;
+      return object.photo
+        ? `<figure class="ficha-photo">${clip}<span class="ficha-photo-frame"><img src="${escapeHTML(object.photo)}" alt="Foto de ${escapeHTML(object.name)}" onerror="this.closest('.ficha-photo').classList.add('is-empty');this.nextElementSibling.hidden=false;this.remove()">${empty(true)}</span></figure>`
+        : `<figure class="ficha-photo is-empty">${clip}<span class="ficha-photo-frame">${empty(false)}</span></figure>`;
+    }
+    // Conservação em 5 estrelas de 4 pontas: Inutilizado 1 … Novo 5.
+    const CONDITION_STARS = { Inutilizado:1, Danificado:2, Desgastado:3, Bom:4, Novo:5 };
+    function conditionStars(condition) {
+      const filled = CONDITION_STARS[condition] || 0;
+      const star = on => `<svg class="sparkle${on ? " on" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.9 8.2 15.8 11.1 22.5 12C15.8 12.9 12.9 15.8 12 22.5C11.1 15.8 8.2 12.9 1.5 12C8.2 11.1 11.1 8.2 12 1.5Z"/></svg>`;
+      return `<span class="sparkles" role="img" aria-label="${escapeHTML(condition)}: ${filled} de 5">${[1,2,3,4,5].map(i => star(i <= filled)).join("")}</span>`;
+    }
+
     // HU07: busca e filtros de empréstimos; Atrasados em ordem do vencimento mais antigo.
     function renderLoans() {
       const query = $("#loan-search").value.trim().toLocaleLowerCase("pt-BR");
-      const filter = $("#loan-filter").value;
+      const filter = $("#loan-filter")?.value || "Todos"; // filtro removido da página: lista geral + busca
       const all = state.loans.map(loan => ({ loan, status: getStatus(loan), object: objectById(loan.objectId) }))
         .filter(row => row.object)
         .filter(row => filter === "Todos" || row.status === filter)
@@ -384,18 +505,38 @@ LACUNAS ENCONTRADAS
         const overdue = status === "Atrasado" ? dayDiff(state.simulatedDate, loan.due) : 0;
         const suggestion = overdue > 30 ? `<div class="callout">⚠ Atraso superior a 30 dias · Sugestão: Declarar como Perdido</div>` : "";
         const light = object.lastLightDamage && object.status === "Disponível" ? `<div class="callout">ⓘ Dano Leve registrado na última devolução</div>` : "";
-        return `<article class="paper-card loan-card">
-          <div class="loan-main"><h3 class="loan-title">${escapeHTML(object.name)}</h3>
-          <div class="loan-meta"><span>Com <b>${escapeHTML(friendName(loan.friendId))}</b></span><span>Saída <b>${fmt(loan.start)}</b></span><span>Devolução prevista <b>${fmt(loan.due)}</b></span>${loan.returnDate ? `<span>Devolvido <b>${fmt(loan.returnDate)}</b></span>` : ""}</div>
-          ${loan.renewals.length ? `<div class="loan-meta"><span>Renovações: <b>${loan.renewals.length}/3</b></span></div>` : ""}
-          ${suggestion}${light}</div>
-          ${statusBadge(status,loan)}
+        // Ficha do empréstimo atual: uma única linha por coluna; metadados extras vão na faixa horizontal abaixo.
+        const column = (label, main) => fichaColumn(label, [{ text: main, cls: "main" }], 1);
+        const photo = fichaPhoto(object);
+        const meta = [
+          loan.returnDate ? `Devolvido em <b>${fmt(loan.returnDate)}</b>${loan.returnState ? ` · estado: ${escapeHTML(loan.returnState)}` : ""}` : "",
+          loan.renewals.length ? `Renovações: <b>${loan.renewals.length}/3</b>` : ""
+        ].filter(Boolean);
+        // Cabeçalho: nº + título + descrição opcional; situação/atraso encostada na linha divisória; foto presa no topo do card.
+        const descriptionLines = loanDescriptionLines(loan, object);
+        return `<article class="loan-card">
+          <header class="ficha-head loan-head">
+            <div class="ficha-titles">
+              <span class="ficha-number">Nº ${String(loan.id).padStart(4,"0")} · ${escapeHTML(object.category)}</span>
+              <h3 class="loan-title loan-object-title">${escapeHTML(object.name)}</h3>
+              ${descriptionLines.map(text => `<p class="loan-description">${escapeHTML(text)}</p>`).join("")}
+              <div class="loan-head-status">${statusBadge(status,loan)}</div>
+            </div>
+            ${photo}
+          </header>
+          <div class="ficha-cols">
+            ${column("Com", escapeHTML(friendName(loan.friendId)))}
+            ${column("Saída", fmt(loan.start))}
+            ${column("Devolução prevista", fmt(loan.due))}
+          </div>
+          ${meta.length ? `<div class="ficha-meta">${meta.map(m => `<span>${m}</span>`).join("")}</div>` : ""}
+          ${suggestion}${light}
           <div class="actions">
             <button class="button ghost small" data-action="loan-history" data-id="${loan.id}">Ver histórico</button>
             ${["Ativo","Atrasado"].includes(status) ? `<button class="button secondary small" data-action="renew" data-id="${loan.id}" ${loan.renewals.length >= 3 ? "disabled" : ""}>Renovar</button><button class="button secondary small" data-action="return" data-id="${loan.id}">Registrar devolução</button><button class="button danger small" data-action="lost" data-id="${loan.id}">Declarar como Perdido</button>` : ""}
           </div>
         </article>`;
-      }).join("") : `<div class="empty"><strong>Nenhum empréstimo encontrado para este filtro.</strong>Experimente alterar o filtro ou a busca.</div>`;
+      }).join("") : `<div class="empty"><strong>Nenhum empréstimo encontrado.</strong>Experimente alterar a busca.</div>`;
       updateReminderNotice();
     }
 
@@ -406,14 +547,32 @@ LACUNAS ENCONTRADAS
       $("#object-list").innerHTML = list.length ? list.map(o => {
         const statusClass = ({ Disponível:"available", Emprestado:"loaned", Perdido:"lost", Arquivado:"archived" })[o.status] || "info";
         const label = o.status === "Perdido" ? "⊗ Perdido" : o.status === "Emprestado" ? "↗ Emprestado" : o.status === "Arquivado" ? "▣ Arquivado" : "✓ Disponível";
-        const activeLoan = state.loans.find(l => l.objectId === o.id && ["Ativo","Atrasado"].includes(getStatus(l)));
-        return `<article class="paper-card entity-card">
-          ${o.photo ? `<img class="entity-photo" src="${escapeHTML(o.photo)}" alt="Foto de ${escapeHTML(o.name)}" onerror="this.hidden=true">` : ""}
-          <span class="status ${statusClass}">${label}</span><h3>${escapeHTML(o.name)}</h3>
-          <p>${escapeHTML(o.category)}${o.isSet ? " · Conjunto (unidade única)" : ""}</p><p>Conservação: <b>${escapeHTML(o.condition)}</b></p>
-          ${o.lastLightDamage ? `<p class="callout">ⓘ Dano Leve registrado na última devolução</p>` : ""}
-          ${activeLoan ? `<p>Em empréstimo com ${escapeHTML(friendName(activeLoan.friendId))}</p>` : ""}
-          <div class="entity-actions"><button class="button ghost small" data-action="object-history" data-id="${o.id}">Histórico</button>
+        // Cartão de biblioteca: todas as movimentações do objeto, da mais antiga para a mais recente.
+        const history = state.loans.filter(l => l.objectId === o.id).sort((a,b) => a.start.localeCompare(b.start));
+        const returnText = l => {
+          const s = getStatus(l);
+          return l.returnDate ? fmt(l.returnDate) : s === "Perdido" ? "Perdido" : s === "Atrasado" ? "Atrasado" : "Em aberto";
+        };
+        const isOpen = l => ["Ativo","Atrasado"].includes(getStatus(l));
+        const rows = Math.max(4, history.length);
+        return `<article class="loan-card acervo-card">
+          <div class="ficha-top"><span class="ficha-number">Nº ${String(o.id).padStart(4,"0")}</span><span class="status ${statusClass}">${label}</span></div>
+          <header class="ficha-head">
+            <div class="ficha-titles">
+              <h3 class="record-title acervo-title">${escapeHTML(o.name)}</h3>
+              <p class="acervo-category">${escapeHTML(o.category)}${o.isSet ? " · Conjunto (unidade única)" : ""}</p>
+              <p class="acervo-condition">Conservação: <b>${escapeHTML(o.condition)}</b></p>
+              ${conditionStars(o.condition)}
+            </div>
+            ${fichaPhoto(o)}
+          </header>
+          <div class="ficha-cols">
+            ${fichaColumn("Nome", history.map(l => ({ text: escapeHTML(friendName(l.friendId)), cls: isOpen(l) ? "main" : "" })), rows)}
+            ${fichaColumn("Saída", history.map(l => ({ text: fmt(l.start), cls: isOpen(l) ? "main" : "" })), rows)}
+            ${fichaColumn("Devolução", history.map(l => ({ text: returnText(l), cls: isOpen(l) ? "main" : "" })), rows)}
+          </div>
+          ${o.lastLightDamage ? `<div class="callout">ⓘ Dano Leve registrado na última devolução</div>` : ""}
+          <div class="actions"><button class="button ghost small" data-action="object-history" data-id="${o.id}">Histórico</button>
           <button class="button ghost small" data-action="edit-object" data-id="${o.id}">Editar</button>
           <button class="button ghost small" data-action="archive-object" data-id="${o.id}">${o.status === "Arquivado" ? "Desarquivar" : "Arquivar / remover"}</button>
           ${o.status === "Perdido" ? `<button class="button secondary small" data-action="recover" data-id="${o.id}">Registrar recuperação</button>` : ""}</div>
@@ -445,7 +604,7 @@ LACUNAS ENCONTRADAS
       const adjustments = [];
       related.forEach(loan => {
         const o = objectById(loan.objectId);
-        adjustments.push({ date: loan.start, title: "Empréstimo registrado", detail: `${o?.name || "Objeto removido"} · saída ${fmt(loan.start)} · prazo ${fmt(loan.due)} · situação ${getStatus(loan)}` });
+        adjustments.push({ date: loan.start, title: "Empréstimo registrado", detail: `${o?.name || "Objeto removido"} · saída ${fmt(loan.start)} · prazo ${fmt(loan.due)} · situação ${getStatus(loan)}${firstNote(loan) ? ` · obs.: ${firstNote(loan)}` : ""}` });
         loan.renewals.forEach(r => adjustments.push({ date: r.date, title: "Renovação", detail: `${r.days} dia(s) adicionados · novo prazo ${fmt(r.due)}` }));
         loan.adjustments.forEach(a => adjustments.push({ date: a.date, title: a.type, detail: a.description || (a.condition ? `Estado atual: ${a.condition}` : "") }));
         if (loan.returnDate) adjustments.push({ date: loan.returnDate, title: "Devolução total", detail: `Devolvido em ${fmt(loan.returnDate)} · estado: ${loan.returnState}${loan.returnState === "Dano Leve" ? " · Dano Leve registrado na última devolução" : ""}` });
@@ -515,14 +674,16 @@ LACUNAS ENCONTRADAS
         <div class="field"><label for="obj-name">Nome *</label><input id="obj-name" name="name" value="${escapeHTML(item?.name || "")}" autocomplete="off"></div>
         <div class="field-row"><div class="field"><label for="obj-category">Categoria *</label><select id="obj-category" name="category"><option value="">Selecione</option>${CATEGORIES.map(c => `<option ${item?.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
         <div class="field"><label for="obj-condition">Estado de conservação *</label><select id="obj-condition" name="condition"><option value="">Selecione</option>${CONDITIONS.map(c => `<option ${item?.condition === c ? "selected" : ""}>${c}</option>`).join("")}</select></div></div>
+        <div class="field"><label for="obj-description">Descrição (opcional)</label><textarea id="obj-description" name="description" rows="2" maxlength="200" placeholder="Ex.: acompanha estojo e 2 brocas">${escapeHTML(item?.description || "")}</textarea><small>Exibida nas fichas de empréstimo deste objeto, abaixo do nome.</small></div>
         <div class="field"><label for="obj-photo">Foto (URL opcional)</label><input id="obj-photo" name="photo" type="url" value="${escapeHTML(item?.photo || "")}" placeholder="https://..."></div>
         <label class="checkbox-line"><input type="checkbox" name="isSet" ${item?.isSet ? "checked" : ""}> Este cadastro representa um conjunto indivisível</label>
         ${modalButtons("Cancelar", isEdit ? "Salvar alterações" : "Cadastrar objeto")}</form>`, data => {
           const name = String(data.get("name") || "").trim();
           if (!name) return toast("O nome do objeto é obrigatório.", true);
           if (!data.get("category") || !data.get("condition")) return toast("Selecione a categoria e o estado de conservação do objeto.", true);
-          if (isEdit) Object.assign(item, { name, category:data.get("category"), condition:data.get("condition"), photo:String(data.get("photo") || "").trim(), isSet:data.get("isSet") === "on" });
-          else state.objects.push({ id: state.nextId.object++, name, category:data.get("category"), condition:data.get("condition"), photo:String(data.get("photo") || "").trim(), isSet:data.get("isSet") === "on", status:"Disponível", lastLightDamage:false });
+          const description = String(data.get("description") || "").trim().slice(0, 200);
+          if (isEdit) Object.assign(item, { name, category:data.get("category"), condition:data.get("condition"), description, photo:String(data.get("photo") || "").trim(), isSet:data.get("isSet") === "on" });
+          else state.objects.push({ id: state.nextId.object++, name, category:data.get("category"), condition:data.get("condition"), description, photo:String(data.get("photo") || "").trim(), isSet:data.get("isSet") === "on", status:"Disponível", lastLightDamage:false });
           save(); closeModal(); renderAll(); toast(isEdit ? "Objeto atualizado." : "Objeto cadastrado como Disponível.");
         });
     }
@@ -550,6 +711,7 @@ LACUNAS ENCONTRADAS
         <div class="field"><label for="loan-friend">Contato *</label><select id="loan-friend" name="friendId" required>${eligibleFriends.map(f => `<option value="${f.id}">${escapeHTML(f.name)}</option>`).join("")}</select></div>
         <div class="field-row"><div class="field"><label for="loan-start">Data de saída *</label><input id="loan-start" name="start" type="date" value="${state.simulatedDate}" required></div>
         <div class="field"><label for="loan-days">Prazo (dias) *</label><input id="loan-days" name="days" type="number" value="${DEFAULT_DAYS[eligibleObjects[0].category]}"><small>Prazo sugerido conforme categoria; pode ser alterado.</small></div></div>
+        <div class="field"><label for="loan-description">Descrição (opcional)</label><textarea id="loan-description" name="description" rows="2" maxlength="200" placeholder="Ex.: volume com dedicatória, acompanha capa protetora"></textarea><small>Aparece na ficha, logo abaixo do nome do objeto.</small></div>
         <div class="notice" id="loan-damage-note" ${eligibleObjects[0].lastLightDamage ? "" : "hidden"}><span aria-hidden="true">ⓘ</span><div>Dano Leve registrado na última devolução. Isso não impede o empréstimo.</div></div>
         ${modalButtons("Cancelar","Registrar empréstimo")}</form>`, data => {
           const object = objectById(data.get("objectId")), friend = friendById(data.get("friendId")), start = String(data.get("start")), days = Number(data.get("days"));
@@ -557,8 +719,9 @@ LACUNAS ENCONTRADAS
           if (!friend || friend.archived) return toast("Selecione um contato ativo.", true);
           if (!Number.isInteger(days) || days < 1 || days > 365) return toast("O prazo deve ser de no mínimo 1 e no máximo 365 dias.", true);
           if (!start) return toast("Informe a data de saída.", true);
+          const description = String(data.get("description") || "").trim().slice(0, 200);
           object.status = "Emprestado";
-          state.loans.push({ id:state.nextId.loan++, objectId:object.id, friendId:friend.id, start, due:addDays(start,days), status:"Ativo", returnDate:"", returnState:"", renewals:[], adjustments:[] });
+          state.loans.push({ id:state.nextId.loan++, objectId:object.id, friendId:friend.id, start, due:addDays(start,days), status:"Ativo", returnDate:"", returnState:"", description, renewals:[], adjustments:[] });
           save(); closeModal(); renderAll(); toast("Empréstimo registrado.");
         });
       $("#loan-object").addEventListener("change", () => {
@@ -721,7 +884,7 @@ LACUNAS ENCONTRADAS
       if (target.dataset.action === "loan-history") switchHistory("object", loanById(id)?.objectId);
     });
     $("#loan-search").addEventListener("input", renderLoans);
-    $("#loan-filter").addEventListener("change", renderLoans);
+    $("#loan-filter")?.addEventListener("change", renderLoans);
     $("#object-search").addEventListener("input", renderObjects);
     $("#friend-search").addEventListener("input", renderFriends);
     $("#history-type").addEventListener("change", historyOptions);

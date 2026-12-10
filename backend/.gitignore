@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# Fotos enviadas pelo upload (dados do usuário, não fazem parte do código)
+uploads/

@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Shell autenticado
+   ========================================================================== */
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -60px;
+  z-index: 20;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--bg-cream);
+  font-weight: 700;
+}
+.skip-link:focus { top: var(--space-3); color: var(--bg-cream); }
+
+.shell {
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) var(--space-12);
+}
+
+/* --- Cabeçalho ------------------------------------------------------------ */
+
+.topline {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand:hover { color: var(--ink); }
+
+.brand-mark {
+  --mark-size: 46px;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 2px solid var(--rosewood);
+  outline: 1px solid var(--rosewood-decor);
+  outline-offset: 3px;
+  color: var(--rosewood);
+  font-family: var(--font-display);
+  font-size: calc(var(--mark-size) * 0.42);
+  letter-spacing: 0.02em;
+  background: var(--paper-card);
+}
+
+.brand__text { display: grid; }
+.brand__name {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+.brand__tagline { margin-top: 3px; font-size: var(--text-sm); color: var(--muted); }
+
+/* --- Data simulada ----------------------------------------------------------- */
+
+.date-control {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.date-stamp {
+  display: grid;
+  justify-items: center;
+  min-width: 148px;
+  padding: 5px 12px 6px;
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  background: var(--paper-card);
+  color: var(--ink);
+  transform: rotate(-1.5deg);
+}
+.date-stamp[data-simulated="true"] {
+  border-color: var(--rosewood);
+  outline-color: var(--rosewood-decor);
+  color: var(--rosewood-dark);
+  background: var(--rose-wash);
+}
+
+.date-stamp__label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.date-stamp__value {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  animation: stamp-press var(--dur-stamp) var(--ease-out);
+}
+.date-stamp__meta { font-size: var(--text-xs); }
+
+/* Momento de movimento do produto: o carimbo da data é "batido" de novo. */
+@keyframes stamp-press {
+  0% { transform: scale(1.12); opacity: 0.45; filter: blur(0.6px); }
+  60% { transform: scale(0.98); opacity: 1; filter: blur(0); }
+  100% { transform: scale(1); }
+}
+
+.date-control__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Conta ----------------------------------------------------------------- */
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+.account__who { display: grid; text-align: right; min-width: 0; }
+.account__label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* Nome completo, sem reticências: quebra entre palavras dentro da coluna.
+   (break-word mantém a largura mínima da maior palavra; "anywhere" deixava a
+   coluna encolher até uma letra por linha nas telas estreitas.) */
+.account__name {
+  max-width: 24ch;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* --- Barra de lembretes ------------------------------------------------------ */
+
+.reminder-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  font-size: var(--text-sm);
+}
+.reminder-bar .icon { color: var(--rosewood); flex: none; }
+
+.reminder-bar--placeholder { min-height: 44px; background: var(--paper-deep); border-color: transparent; }
+
+.reminder-bar--quiet { color: var(--muted); background: transparent; border-style: dashed; }
+.reminder-bar--quiet a { margin-left: auto; }
+
+.reminder-bar--off { border-color: var(--rosewood); background: var(--rose-wash); }
+.reminder-bar--off p { flex: 1 1 280px; }
+.reminder-bar--off strong { color: var(--rosewood-dark); }
+
+.reminder-bar--urgent { border-color: var(--rosewood); box-shadow: var(--shadow-card); }
+
+.reminder-bar__head { display: flex; align-items: center; gap: var(--space-2); }
+.reminder-bar__head strong { color: var(--rosewood-dark); }
+
+.reminder-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--space-4);
+  flex: 1 1 360px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.reminder-bar__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+.reminder-bar__time { font-weight: 700; color: var(--rosewood-dark); font-variant-numeric: tabular-nums; }
+.reminder-bar__title { font-weight: 700; }
+.reminder-bar__who { color: var(--muted); overflow-wrap: anywhere; }
+
+.reminder-bar__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* --- Abas (divisórias de fichário) ------------------------------------------- */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: var(--space-6);
+  border-bottom: 1px solid var(--ink);
+}
+
+.tabs__item {
+  position: relative;
+  margin-bottom: -1px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--text-md);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.tabs__item:hover { background: var(--paper-deep); color: var(--ink); }
+
+.tabs__item[aria-current="page"] {
+  background: var(--paper-card);
+  border-color: var(--ink);
+  color: var(--rosewood-dark);
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+/* Faixa superior da aba ativa, como a etiqueta de uma divisória. */
+.tabs__item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 3px;
+  background: var(--rosewood);
+}
+
+/* --- Conteúdo e rodapé --------------------------------------------------- */
+
+.content { padding-top: var(--space-8); outline: none; min-height: 50vh; }
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-10);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+/* --- Cabeçalho de seção (páginas internas) -------------------------------- */
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.section-head h1 { font-size: var(--text-xl); }
+.section-head p { margin-top: 6px; max-width: 70ch; color: var(--muted); font-size: var(--text-sm); }
+
+/* ==========================================================================
+   Responsivo
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .topline { grid-template-columns: 1fr auto; }
+  .date-control {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: space-between;
+    padding-top: var(--space-3);
+    border-top: 1px dashed var(--line);
+  }
+}
+
+@media (max-width: 720px) {
+  .shell { padding-top: var(--space-4); }
+  .topline { gap: var(--space-3); align-items: start; }
+  .brand { gap: 10px; min-width: 0; }
+  .brand__text { min-width: 0; }
+  .brand-mark { --mark-size: 40px; }
+  .brand__tagline { display: none; }
+  /* Nome em cima, "Sair" embaixo: a coluna fica estreita e o nome quebra limpo. */
+  .account {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    padding-left: var(--space-3);
+  }
+  .account__label { display: none; }
+  .account__name { max-width: 16ch; font-size: var(--text-sm); }
+
+  .date-control { justify-content: flex-start; align-items: stretch; }
+  .date-stamp { transform: none; min-width: 0; padding: 4px 10px; }
+  .date-stamp__value { font-size: 1.125rem; }
+  .date-control__actions { flex: 1 1 180px; align-content: center; }
+
+  /* Abas viram uma grade de divisórias: todas visíveis, sem rolagem horizontal.
+     Com número ímpar, a última ocupa a linha inteira (como nas ações da ficha). */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    border-bottom: 0;
+  }
+  .tabs__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-bottom: 0;
+    padding: 8px;
+    border: 1px solid var(--line);
+    text-align: center;
+    font-size: var(--text-sm);
+  }
+  .tabs__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tabs__item[aria-current="page"] { border-color: var(--ink); }
+
+  .section-head { flex-direction: column; align-items: stretch; }
+  .reminder-bar__more { margin-left: 0; }
+}
+
+/* Celular largo / tablet pequeno: as cinco divisórias cabem numa linha. */
+@media (min-width: 560px) and (max-width: 720px) {
+  .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tabs__item { padding: 8px 4px; }
+  .tabs__item:last-child:nth-child(odd) { grid-column: auto; }
+}
+
+@media (max-width: 480px) {
+  .account__name { max-width: 12ch; }
+
+  /* Carimbo numa linha só; ações de simulação em grade 2x2 de 44px. */
+  .date-control { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .date-stamp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px 10px;
+  }
+  .date-control__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .date-control__actions .button,
+  .date-control__actions .input--date { width: 100%; }
+
+  /* Ação principal da página ao alcance do polegar, na largura toda. */
+  .section-head__actions .button { width: 100%; }
+}
