@@ -58,7 +58,7 @@ function FichaColumn({ label, value }) {
   return (
     <div className="ficha-col">
       <div className="ficha-label">{label}</div>
-      <ul className="ficha-lines">
+      <ul className="ficha-lines" role="list">
         <li className="is-main" title={value}>
           {value}
         </li>
@@ -95,7 +95,7 @@ function LoanCard({ loan, photoUrl, onAction }) {
         <ClippedPhoto src={photoUrl} alt={`Foto de ${item.name}`} />
       </header>
 
-      <div className="ficha-cols">
+      <div className="ficha-cols" style={{ "--ficha-rows": 2 }}>
         <FichaColumn label="Com" value={contact.name} />
         <FichaColumn label="Saída" value={formatDate(loan.loan_date)} />
         <FichaColumn label="Devolução prevista" value={formatDate(loan.due_date)} />

@@ -144,14 +144,15 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-/* Nome completo, sem reticências: quebra em linhas dentro da largura da coluna. */
+/* Nome completo, sem reticências: quebra entre palavras dentro da coluna.
+   (break-word mantém a largura mínima da maior palavra; "anywhere" deixava a
+   coluna encolher até uma letra por linha nas telas estreitas.) */
 .account__name {
   max-width: 24ch;
   font-weight: 700;
   line-height: 1.25;
   white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 /* --- Barra de lembretes ------------------------------------------------------ */
@@ -227,7 +228,7 @@
 .tabs__item {
   position: relative;
   margin-bottom: -1px;
-  padding: 11px 18px 10px;
+  padding: 11px 18px;
   border: 1px solid transparent;
   border-bottom: 0;
   color: var(--ink);
@@ -303,39 +304,79 @@
 
 @media (max-width: 720px) {
   .shell { padding-top: var(--space-4); }
+  .topline { gap: var(--space-3); align-items: start; }
+  .brand { gap: 10px; min-width: 0; }
+  .brand__text { min-width: 0; }
   .brand-mark { --mark-size: 40px; }
   .brand__tagline { display: none; }
-  .account { padding-left: var(--space-3); }
+  /* Nome em cima, "Sair" embaixo: a coluna fica estreita e o nome quebra limpo. */
+  .account {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    padding-left: var(--space-3);
+  }
   .account__label { display: none; }
-  .account__name { max-width: 16ch; }
+  .account__name { max-width: 16ch; font-size: var(--text-sm); }
 
   .date-control { justify-content: flex-start; align-items: stretch; }
   .date-stamp { transform: none; min-width: 0; padding: 4px 10px; }
   .date-stamp__value { font-size: 1.125rem; }
   .date-control__actions { flex: 1 1 180px; align-content: center; }
 
-  /* Abas viram uma grade: todas visíveis, sem rolagem horizontal. */
+  /* Abas viram uma grade de divisórias: todas visíveis, sem rolagem horizontal.
+     Com número ímpar, a última ocupa a linha inteira (como nas ações da ficha). */
   .tabs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
     border-bottom: 0;
   }
   .tabs__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     margin-bottom: 0;
-    padding: 10px 8px;
+    padding: 8px;
     border: 1px solid var(--line);
     text-align: center;
     font-size: var(--text-sm);
   }
+  .tabs__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .tabs__item[aria-current="page"] { border-color: var(--ink); }
 
   .section-head { flex-direction: column; align-items: stretch; }
   .reminder-bar__more { margin-left: 0; }
 }
 
-@media (max-width: 420px) {
-  .account__name { max-width: 12ch; font-size: var(--text-sm); }
-  .date-control__actions .input--date,
-  .date-control__actions .button--ghost { flex: 1 1 140px; }
+/* Celular largo / tablet pequeno: as cinco divisórias cabem numa linha. */
+@media (min-width: 560px) and (max-width: 720px) {
+  .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tabs__item { padding: 8px 4px; }
+  .tabs__item:last-child:nth-child(odd) { grid-column: auto; }
+}
+
+@media (max-width: 480px) {
+  .account__name { max-width: 12ch; }
+
+  /* Carimbo numa linha só; ações de simulação em grade 2x2 de 44px. */
+  .date-control { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .date-stamp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px 10px;
+  }
+  .date-control__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .date-control__actions .button,
+  .date-control__actions .input--date { width: 100%; }
+
+  /* Ação principal da página ao alcance do polegar, na largura toda. */
+  .section-head__actions .button { width: 100%; }
 }

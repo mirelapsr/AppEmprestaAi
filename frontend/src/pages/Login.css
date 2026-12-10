@@ -258,6 +258,10 @@
 }
 .login__dev-fill:hover { background: var(--rosewood); color: var(--bg-cream); }
 
+@media (max-width: 720px), (pointer: coarse) {
+  .login__dev-fill { min-height: 44px; padding: 6px 14px; }
+}
+
 /* --- Desktop: ilustração ampla | ficha compacta ------------------------- */
 
 @media (min-width: 1024px) {

@@ -50,7 +50,7 @@ function CardColumn({ label, rows, render }) {
   return (
     <div className="ficha-col">
       <div className="ficha-label">{label}</div>
-      <ul className="ficha-lines">
+      <ul className="ficha-lines" role="list">
         {rows.map((loan) => {
           const text = render(loan);
           const open = OPEN_LOAN_STATUSES.includes(loan.effective_status);
@@ -99,7 +99,11 @@ function ItemCard({ item, loans, onAction }) {
 
       {item.description ? <p className="ficha-desc">{item.description}</p> : null}
 
-      <div className="ficha-cols" aria-label={`Cartão de empréstimos de ${item.name}`}>
+      <div
+        className="ficha-cols"
+        aria-label={`Cartão de empréstimos de ${item.name}`}
+        style={{ "--ficha-rows": 1 + Math.max(MIN_CARD_ROWS, loans.length) }}
+      >
         <CardColumn label="Nome" rows={loans} render={(l) => l.contact.name} />
         <CardColumn label="Saída" rows={loans} render={(l) => formatDate(l.loan_date)} />
         <CardColumn label="Devolução" rows={loans} render={returnText} />

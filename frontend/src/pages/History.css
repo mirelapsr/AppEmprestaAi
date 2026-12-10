@@ -33,6 +33,10 @@
 }
 .type-filter__option input:focus-visible + span { outline: 3px solid var(--rosewood); outline-offset: 2px; }
 
+@media (max-width: 720px), (pointer: coarse) {
+  .type-filter__option span { min-height: 44px; padding: 8px 12px; }
+}
+
 .history-scope { margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--muted); }
 .history-scope b { color: var(--ink); }
 .link-button {

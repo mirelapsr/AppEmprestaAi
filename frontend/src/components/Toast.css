@@ -84,6 +84,17 @@
   to { transform: scaleX(0); }
 }
 
+/* Celular: aviso com a largura útil da tela (16px de folga em cada lado),
+   abaixo da área do entalhe, e "fechar" com área de toque de 44px. */
+@media (max-width: 720px), (pointer: coarse) {
+  .toast {
+    top: max(12px, env(safe-area-inset-top));
+    width: calc(100vw - 32px);
+    font-size: var(--text-sm);
+  }
+  .toast__close { width: 44px; height: 44px; margin: -12px -8px -12px 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }
 }

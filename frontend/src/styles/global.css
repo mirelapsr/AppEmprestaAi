@@ -49,6 +49,13 @@ h1, h2, h3, h4 {
 
 p { margin: 0; }
 
+/* Textos longos (nomes, e-mails, observações) quebram dentro do contêiner.
+   break-word, e não anywhere: a largura mínima continua sendo a da maior
+   palavra, então colunas estreitas não encolhem até 1 letra por linha. */
+h1, h2, h3, h4, p, li, dd, dt, label, legend, figcaption { overflow-wrap: break-word; }
+
+img, svg, video { max-width: 100%; }
+
 a {
   color: var(--rosewood);
   text-decoration-thickness: 1px;
@@ -88,7 +95,7 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 42px;
+  min-height: 44px; /* área de toque mínima */
   padding: 9px 14px;
   border: 1px solid var(--rosewood);
   background: var(--rosewood);
@@ -162,6 +169,17 @@ button { cursor: pointer; }
 
 /* Campo de data compacto (controle de data simulada) */
 .input--date { min-height: 36px; padding: 6px 8px; width: auto; font-size: var(--text-sm); }
+
+/* Celular e telas de toque: alvos de 44px e campos com 16px, o que evita o
+   zoom automático do iOS Safari ao focar (vale também para tablets). */
+@media (max-width: 720px), (pointer: coarse) {
+  .button--small { min-height: 44px; padding: 8px 12px; }
+  .input,
+  .select,
+  .textarea,
+  .input--date { font-size: 1rem; }
+  .input--date { min-height: 44px; }
+}
 
 /* ==========================================================================
    Avisos e estados

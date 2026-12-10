@@ -261,6 +261,29 @@
 .ficha-lines li.is-main { font-size: 0.875rem; font-weight: 700; }
 .ficha-lines li.is-muted { color: var(--muted); }
 
+/* Nomes completos, sem reticências: cada pauta pode crescer para 2+ linhas e
+   o subgrid mantém as pautas das três colunas alinhadas na mesma altura.
+   (--ficha-rows = rótulo + linhas, definido no JSX.) Sem suporte a subgrid,
+   vale o corte com reticências acima. */
+@supports (grid-template-rows: subgrid) {
+  .ficha-cols { grid-template-rows: repeat(var(--ficha-rows, 2), auto); }
+  .ficha-col {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+  .ficha-lines { display: contents; }
+  .ficha-lines li {
+    height: auto;
+    min-height: 32px;
+    padding-bottom: 4px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+  }
+}
+
 /* Faixa horizontal contínua abaixo das colunas */
 .ficha-meta {
   display: flex;
@@ -298,7 +321,7 @@
   padding-top: var(--space-1);
 }
 .ficha-actions .button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 6px 10px;
   border-color: var(--ink);
   background: transparent;
@@ -334,6 +357,7 @@
 .modal {
   width: min(580px, calc(100% - 24px));
   max-height: min(90vh, 860px);
+  max-height: min(90dvh, 860px); /* celular: desconta a barra do navegador */
   margin: auto;
   padding: 0;
   border: 1px solid var(--rosewood);
@@ -361,9 +385,9 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
-  margin: -6px -8px 0 0;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px 0 0;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -484,6 +508,11 @@
 .radio-card input { grid-row: span 2; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--rosewood); }
 .radio-card b { font-size: var(--text-sm); }
 .radio-card small { font-size: var(--text-xs); color: var(--muted); }
+
+/* Links-botão ("Criar conta", "limpar filtro"): área de toque de 44px no toque. */
+@media (max-width: 720px), (pointer: coarse) {
+  .link-button { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 @media (max-width: 480px) {
   .field-row { grid-template-columns: 1fr; }
