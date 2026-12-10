@@ -1,0 +1,15 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+pydantic[email]>=2.7
+pydantic-settings>=2.3
+# Upload de fotos de objetos (multipart/form-data)
+python-multipart>=0.0.9
+python-jose[cryptography]>=3.3
+passlib[bcrypt]>=1.7.4
+# passlib 1.7.4 é incompatível com bcrypt>=4.1 (erro "__about__" / senhas >72 bytes)
+bcrypt==4.0.1
+python-dotenv>=1.0
+# Base IANA de fusos (o Windows não traz America/Sao_Paulo para o zoneinfo)
+tzdata>=2024.1

@@ -1,0 +1,69 @@
+/*
+ * Empresta Aí — tokens de design.
+ * Paleta validada para WCAG AA sobre o creme (#FFF7E6):
+ *   ink 11.7:1 · rosewood 6.5:1 · rosewood-dark 10.4:1 · muted 6.5:1
+ *   creme sobre rosewood (botões) 6.5:1 · tinta sobre blush 8.4:1
+ *   rosewood-decor 3.8:1 → somente linhas e ornamentos, nunca texto.
+ */
+:root {
+  color-scheme: light;
+
+  /* Paleta oficial */
+  --bg-cream: #FFF7E6;        /* Vanilla Cream — papel */
+  --ink: #4A2C2A;             /* Tinta Café — texto principal */
+  --rosewood: #8A444D;        /* Rosewood Profundo — ações, destaque */
+  --blush: #F7C8D3;           /* Blush Petal — realces suaves */
+  --rosewood-decor: #B46A72;  /* Rosewood Original — só decoração/linhas */
+  --rosewood-dark: #5C2E35;   /* Rosewood Escuro — hover, alertas */
+  --line: #D6C6A9;            /* Pautas e divisórias */
+
+  /* Derivados (mesma família de tons) */
+  --paper-card: #FFFDF8;      /* ficha sobre o papel */
+  --paper-deep: #F3EAD6;      /* hover em superfícies de papel */
+  --muted: #685653;           /* metadados (6.5:1 no creme) */
+  --field-border: #9A8175;    /* bordas de campo (3:1 contra o fundo) */
+  --rose-wash: #FFF0F2;       /* fundo de avisos */
+  --rosewood-hover: #713740;
+  --rosewood-darker: #46222A; /* hover do botão de perigo */
+  --blush-hover: #EFB9C6;     /* hover do botão secundário */
+  --paper-muted: #FBF7EE;     /* ficha arquivada */
+  --paper-tab: #EEE3CB;       /* hover das abas do login */
+  --paper-shelf: #FFF4DE;     /* fundo da ilustração da estante (login) */
+  /* Exceção intencional: o clipe metálico (paper-clip / ClippedPhoto) usa tons
+     de cinza-latão próprios para parecer metal; não são cores de interface. */
+
+  /* Tipografia */
+  --font-display: "Special Elite", "Courier New", monospace;
+  --font-body: "Courier Prime", "Courier New", monospace;
+
+  --text-xs: 0.75rem;   /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-md: 0.9375rem; /* 15px */
+  --text-lg: 1.25rem;   /* 20px */
+  --text-xl: 1.625rem;  /* 26px */
+  --text-2xl: clamp(1.625rem, 1.2rem + 1.6vw, 2.375rem); /* 26–38px */
+
+  /* Espaço (escala de 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Profundidade: sombra suave com deslocamento (papel sobre a mesa) */
+  --shadow-card: 0 12px 30px rgba(74, 44, 42, 0.08);
+  --shadow-lift: 0 18px 44px rgba(74, 44, 42, 0.14);
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-stamp: 420ms;
+
+  /* Layout */
+  --shell-max: 1240px;
+  --gutter: clamp(16px, 3vw, 36px);
+}

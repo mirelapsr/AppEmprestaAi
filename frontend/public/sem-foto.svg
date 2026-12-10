@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400" role="img" aria-label="Sem foto">
+  <rect width="300" height="400" fill="#FFF7E6"/>
+  <g stroke="#D6C6A9" stroke-width="2">
+    <line x1="0" y1="96" x2="300" y2="96"/>
+    <line x1="0" y1="304" x2="300" y2="304"/>
+  </g>
+  <rect x="96" y="150" width="108" height="80" fill="none" stroke="#8A444D" stroke-width="5"/>
+  <circle cx="128" cy="176" r="10" fill="none" stroke="#8A444D" stroke-width="5"/>
+  <polyline points="100,226 140,192 164,212 182,198 200,214" fill="none" stroke="#8A444D" stroke-width="5" stroke-linejoin="miter"/>
+  <text x="150" y="272" text-anchor="middle" font-family="'Courier New', monospace" font-size="24" font-weight="700" fill="#4A2C2A" letter-spacing="2">SEM FOTO</text>
+</svg>

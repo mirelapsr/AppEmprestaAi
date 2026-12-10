@@ -1,0 +1,43 @@
+.contact-card { gap: var(--space-4); }
+
+.contact-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 28px;
+}
+
+.contact-card__identity {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--ink);
+}
+.contact-card__identity .ficha-title { margin-top: 0; overflow-wrap: anywhere; }
+
+.contact-card__friendship {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.contact-card__data { margin: 0; display: grid; }
+.contact-card__data > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 7px 0 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.contact-card__data dt { font-weight: 700; color: var(--rosewood-dark); }
+.contact-card__data dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.contact-card__data a { color: var(--ink); }
+.contact-card__data a:hover { color: var(--rosewood); }
+
+@container ficha (max-width: 300px) {
+  .contact-card__data > div { grid-template-columns: 1fr; gap: 0; }
+}
