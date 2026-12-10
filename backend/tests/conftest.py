@@ -35,6 +35,8 @@ if TEST_DATABASE_URL:
     os.environ["DATABASE_URL"] = TEST_DATABASE_URL
     os.environ.setdefault("SECRET_KEY", "chave-de-teste-" + "x" * 40)
     os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="emprestaai-uploads-")
+    # A maioria dos testes usa datas simuladas; test_demo_mode.py cobre o modo desligado.
+    os.environ["DEMO_MODE"] = "true"
 
 
 def _require_test_database() -> str:
@@ -80,6 +82,10 @@ def client(database):
         conn.execute(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE")
 
     from app.main import app
+    from app.core.rate_limit import login_failures, register_attempts
+
+    login_failures.reset()
+    register_attempts.reset()
 
     with TestClient(app) as test_client:
         yield test_client

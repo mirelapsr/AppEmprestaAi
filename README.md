@@ -49,6 +49,9 @@ Abra `backend/.env` e ajuste:
 | `DATABASE_URL` | `postgresql+psycopg://postgres:<sua-senha>@localhost:5432/emprestaai` |
 | `SECRET_KEY` | Uma chave aleatória com 32+ caracteres. Gere com `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
 | `CORS_ORIGINS` | Mantenha `http://localhost:5173` (endereço do frontend) |
+| `DEMO_MODE` | `true` para usar a **data simulada** (testar atrasos e lembretes). Em produção, `false`: a API passa a recusar datas diferentes de hoje e o frontend esconde o controle |
+
+O login é bloqueado por 15 minutos após 5 senhas erradas para o mesmo e-mail, e o cadastro aceita até 10 contas por hora a partir da mesma conexão (ajustáveis por `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES` e `REGISTER_MAX_PER_HOUR`).
 
 Suba a API (ainda dentro de `backend/`, com o ambiente virtual ativo):
 

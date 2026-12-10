@@ -7,8 +7,9 @@ from fastapi import Depends, HTTPException, Query, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
-from app.core.dates import resolve_reference_date
+from app.core.dates import resolve_reference_date, today_local
 from app.core.security import decode_access_token
 from app.models.user import User
 
@@ -57,10 +58,16 @@ def reference_date(
         date | None,
         Query(
             description="Data de referência/simulada (AAAA-MM-DD) no calendário de America/Sao_Paulo. "
-            "Padrão: hoje em Brasília.",
+            "Padrão: hoje em Brasília. Datas diferentes de hoje só valem com DEMO_MODE ligado.",
         ),
     ] = None,
 ) -> date:
+    # Fora do modo demo, a data simulada permitiria forjar ações retroativas/futuras.
+    if simulated_date is not None and not settings.DEMO_MODE and simulated_date != today_local():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="A data simulada só está disponível no modo de demonstração.",
+        )
     return resolve_reference_date(simulated_date)
 
 

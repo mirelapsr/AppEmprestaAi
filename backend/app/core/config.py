@@ -35,6 +35,16 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "uploads"
     MAX_UPLOAD_MB: int = Field(default=5, ge=1, le=20)
 
+    # Modo de demonstração: libera a data simulada (`simulated_date`) para
+    # testar prazos e lembretes. Desligado, a API só aceita a data de hoje,
+    # o que impede registrar ações retroativas ou futuras.
+    DEMO_MODE: bool = False
+
+    # Limite de tentativas (em memória, por processo da API).
+    LOGIN_MAX_ATTEMPTS: int = Field(default=5, ge=1)     # erros por e-mail + IP...
+    LOGIN_LOCK_MINUTES: int = Field(default=15, ge=1)    # ...dentro desta janela
+    REGISTER_MAX_PER_HOUR: int = Field(default=10, ge=1)  # cadastros por IP
+
     @field_validator("DATABASE_URL")
     @classmethod
     def use_psycopg3_driver(cls, value: str) -> str:

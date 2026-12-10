@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { addDays, diffDays, isIsoDate, todayInSaoPaulo } from "../lib/dates.js";
+import { configApi } from "../services/api.js";
 
 // Data Simulada: data de referência usada pela API (parâmetro `simulated_date`)
 // para avaliar atrasos (RN08), lembretes (RN09) e prazos. Começa em "hoje"
 // no fuso America/Sao_Paulo e fica salva apenas nesta aba do navegador.
+// Só existe no modo de demonstração da API (GET /config → demo_mode); fora
+// dele a API recusa datas diferentes de hoje, então a simulação é desligada.
 
 const STORAGE_KEY = "emprestaai.simulatedDate";
 const SimulationContext = createContext(null);
@@ -30,6 +33,25 @@ export function SimulationProvider({ children }) {
   const [today, setToday] = useState(() => todayInSaoPaulo());
   // null = acompanhando o dia real; uma data = simulação ativa.
   const [override, setOverride] = useState(() => readStored());
+  // Otimista até a API responder: o desenvolvimento local roda com DEMO_MODE=true.
+  const [demoMode, setDemoMode] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    configApi
+      .get({ signal: controller.signal })
+      .then((config) => {
+        if (config?.demo_mode === false) {
+          setDemoMode(false);
+          setOverride(null);
+          writeStored(null);
+        }
+      })
+      .catch(() => {
+        /* API fora do ar: mantém o padrão; as telas já exibem o erro de conexão */
+      });
+    return () => controller.abort();
+  }, []);
 
   // Acompanha a virada do dia em Brasília com a aba aberta.
   useEffect(() => {
@@ -41,12 +63,12 @@ export function SimulationProvider({ children }) {
 
   const setSimulatedDate = useCallback(
     (value) => {
-      if (!isIsoDate(value)) return;
+      if (!demoMode || !isIsoDate(value)) return;
       const next = value === today ? null : value;
       setOverride(next);
       writeStored(next);
     },
-    [today],
+    [today, demoMode],
   );
 
   const advance = useCallback(
@@ -62,6 +84,7 @@ export function SimulationProvider({ children }) {
   const value = useMemo(
     () => ({
       today,
+      demoMode,
       simulatedDate,
       isSimulated: simulatedDate !== today,
       offsetDays: diffDays(today, simulatedDate),
@@ -69,7 +92,7 @@ export function SimulationProvider({ children }) {
       advance,
       resetToToday,
     }),
-    [today, simulatedDate, setSimulatedDate, advance, resetToToday],
+    [today, demoMode, simulatedDate, setSimulatedDate, advance, resetToToday],
   );
 
   return <SimulationContext.Provider value={value}>{children}</SimulationContext.Provider>;

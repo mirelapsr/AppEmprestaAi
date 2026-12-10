@@ -62,6 +62,12 @@ def health() -> JSONResponse:
     )
 
 
+@app.get("/config", tags=["Infra"], summary="Configuração pública para o frontend")
+def public_config() -> dict[str, bool]:
+    """O frontend esconde o controle de data simulada quando `demo_mode` é falso."""
+    return {"demo_mode": settings.DEMO_MODE}
+
+
 # Fotos de objetos: backend/uploads/items/<uuid>.<ext> → /uploads/items/<uuid>.<ext>
 items_dir()  # garante a pasta antes de montar
 app.mount("/uploads", StaticFiles(directory=settings.upload_path, check_dir=True), name="uploads")

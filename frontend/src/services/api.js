@@ -96,6 +96,7 @@ async function toApiError(response) {
     401: "Sua sessão expirou. Entre novamente.",
     403: "Você não tem permissão para esta ação.",
     404: "Registro não encontrado.",
+    429: "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
     500: "O servidor encontrou um erro. Tente novamente em instantes.",
     503: "O servidor está indisponível no momento.",
   }[response.status] || "Não foi possível concluir a operação.";
@@ -188,6 +189,11 @@ export const authApi = {
   login: (email, password) => api.post("/auth/login", { email, password }, { auth: false }),
   register: (name, email, password) => api.post("/auth/register", { name, email, password }, { auth: false }),
   me: (options) => api.get("/auth/me", options),
+};
+
+export const configApi = {
+  // Pública: { demo_mode } — o controle de data simulada só aparece no modo demo.
+  get: (options) => api.get("/config", { ...options, auth: false }),
 };
 
 export const remindersApi = {
