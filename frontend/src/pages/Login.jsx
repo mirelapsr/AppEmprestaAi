@@ -126,17 +126,26 @@ export default function Login() {
 
   return (
     <div className="login">
-      <aside className="login__art" aria-hidden="true">
-        <SafeImage
-          className="login__art-img"
-          src="/login-shelf.jpg"
-          fallback="/favicon.svg"
-          alt=""
-          width="2048"
-          height="2048"
-          decoding="async"
-        />
-      </aside>
+      {/* Celular (< 768px): banner panorâmico da sala com os objetos emprestáveis.
+          Tablet e desktop: a estante ilustrada. O <picture> faz cada tela baixar
+          só a sua imagem; o srcset entrega ao celular a versão de 768 ou 1536px. */}
+      <div className="login__art">
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/login-shelf.jpg" width="2048" height="2048" />
+          <SafeImage
+            className="login__art-img"
+            src="/headerEmprestaAi.jpeg"
+            srcSet="/headerEmprestaAi-768.jpeg 768w, /headerEmprestaAi-1536.jpeg 1536w, /headerEmprestaAi.jpeg 3456w"
+            sizes="100vw"
+            fallback="/login-shelf.jpg"
+            alt="Ilustração de uma sala com estante de livros, discos, toca-discos, jogos, ferramentas, aspirador e um gato dormindo: objetos que podem ser emprestados aos amigos."
+            width="3456"
+            height="1152"
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
+      </div>
 
       <div className="login__panel">
         <header className="login__brand">
