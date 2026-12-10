@@ -1,50 +1,44 @@
-"""Data simulada só no modo de demonstração (DEMO_MODE).
+"""DEMO_MODE: só libera simular datas FUTURAS (avançar o tempo na demonstração).
 
-Fora do modo demo, ninguém pode avaliar regras nem registrar ações numa data
-diferente de hoje: isso permitiria forjar empréstimos, devoluções e perdas
-retroativas ou futuras.
+Datas passadas valem sempre, inclusive em produção: o Dono precisa registrar o
+histórico real de empréstimos que aconteceram antes de começar a usar o sistema.
 """
 
-import pytest
-
-from app.core.config import settings
 from tests.conftest import days
 
 
-@pytest.fixture
-def production(monkeypatch):
-    monkeypatch.setattr(settings, "DEMO_MODE", False)
-
-
-def test_modo_demo_aceita_data_simulada(api, today):
+def test_modo_demo_aceita_data_simulada_futura(api, today):
     loan = api.new_loan(days=7)
 
     assert api.loan(loan["id"], ref=today + days(10))["effective_status"] == "Atrasado"
 
 
-def test_fora_do_modo_demo_consulta_com_data_simulada_e_recusada(api, today, production):
+def test_fora_do_modo_demo_data_de_referencia_futura_e_recusada(api, today, production):
     response = api.request("GET", "/loans", ref=today + days(10))
 
-    assert response.status_code == 403, response.text
-    assert "demonstração" in response.json()["detail"]
+    assert response.status_code == 422, response.text
+    assert "não pode ser futura" in response.json()["detail"]
 
 
-def test_fora_do_modo_demo_acao_retroativa_e_recusada_e_nada_muda(api, today, production):
+def test_fora_do_modo_demo_acao_com_data_futura_e_recusada_e_nada_muda(api, today, production):
     item = api.new_item()
 
     response = api.request(
-        "POST", "/loans", ref=today - days(30),
+        "POST", "/loans", ref=today + days(5),
         json={"item_id": item["id"], "contact_id": api.new_contact()["id"]},
     )
 
-    assert response.status_code == 403, response.text
+    assert response.status_code == 422, response.text
     assert api.item(item["id"])["status"] == "Disponível"
 
 
-def test_fora_do_modo_demo_a_data_de_hoje_continua_aceita(api, today, production):
-    loan = api.new_loan(ref=today)
+def test_fora_do_modo_demo_data_de_referencia_passada_e_aceita(api, today, production):
+    loan = api.new_loan(loan_date=(today - days(20)).isoformat(), days=7)
 
-    assert api.loan(loan["id"], ref=today)["reference_date"] == today.isoformat()
+    body = api.loan(loan["id"], ref=today - days(10))
+
+    assert body["reference_date"] == (today - days(10)).isoformat()
+    assert body["effective_status"] == "Atrasado"
 
 
 def test_fora_do_modo_demo_sem_data_usa_hoje(api, today, production):

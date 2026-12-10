@@ -49,7 +49,9 @@ Abra `backend/.env` e ajuste:
 | `DATABASE_URL` | `postgresql+psycopg://postgres:<sua-senha>@localhost:5432/emprestaai` |
 | `SECRET_KEY` | Uma chave aleatória com 32+ caracteres. Gere com `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
 | `CORS_ORIGINS` | Mantenha `http://localhost:5173` (endereço do frontend) |
-| `DEMO_MODE` | `true` para usar a **data simulada** (testar atrasos e lembretes). Em produção, `false`: a API passa a recusar datas diferentes de hoje e o frontend esconde o controle |
+| `DEMO_MODE` | `true` para **simular datas futuras** (testar atrasos e lembretes). Em produção, `false`: o frontend esconde o controle de data simulada e a API recusa datas futuras. Datas passadas valem sempre |
+
+**Datas dos registros.** Empréstimo, devolução e perda podem ser registrados hoje ou numa data passada (para lançar o histórico de antes de usar o sistema), nunca no futuro. Devolução e perda não podem ser anteriores à data do empréstimo, e o prazo vem pelo menos 1 dia depois da saída (RN07). Um empréstimo antigo cujo prazo já passou aparece direto como **Atrasado**.
 
 O login é bloqueado por 15 minutos após 5 senhas erradas para o mesmo e-mail, e o cadastro aceita até 10 contas por hora a partir da mesma conexão (ajustáveis por `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES` e `REGISTER_MAX_PER_HOUR`).
 

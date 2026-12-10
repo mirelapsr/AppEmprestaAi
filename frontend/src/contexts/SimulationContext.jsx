@@ -5,8 +5,9 @@ import { configApi } from "../services/api.js";
 // Data Simulada: data de referência usada pela API (parâmetro `simulated_date`)
 // para avaliar atrasos (RN08), lembretes (RN09) e prazos. Começa em "hoje"
 // no fuso America/Sao_Paulo e fica salva apenas nesta aba do navegador.
-// Só existe no modo de demonstração da API (GET /config → demo_mode); fora
-// dele a API recusa datas diferentes de hoje, então a simulação é desligada.
+// Simular o futuro só existe no modo de demonstração da API (GET /config →
+// demo_mode); fora dele a API recusa datas futuras e a simulação é desligada.
+// Datas passadas de empréstimo, devolução e perda valem sempre (formulários).
 
 const STORAGE_KEY = "emprestaai.simulatedDate";
 const SimulationContext = createContext(null);

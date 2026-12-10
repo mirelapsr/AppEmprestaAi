@@ -179,6 +179,26 @@ def get_loan(db: Session, user: User, loan_id: int, reference_date: date) -> Loa
 
 
 # ---------------------------------------------------------------------------
+# Datas dos registros: passado e hoje valem; futuro não; nada antes da saída
+# ---------------------------------------------------------------------------
+
+def _ensure_not_future(day: date, reference_date: date, what: str, *, rule: str | None = None) -> None:
+    if day > reference_date:
+        raise ValidationRuleError(
+            f"A data {what} não pode ser futura (hoje é {fmt(reference_date)}).", rule=rule
+        )
+
+
+def _ensure_within_loan(loan: Loan, day: date, reference_date: date, what: str, *, rule: str) -> None:
+    """Devolução/perda: entre a data do empréstimo e hoje (inclusive)."""
+    _ensure_not_future(day, reference_date, f"da {what}", rule=rule)
+    if day < loan.loan_date:
+        raise ValidationRuleError(
+            f"A data da {what} não pode ser anterior à data do empréstimo ({fmt(loan.loan_date)}).", rule=rule
+        )
+
+
+# ---------------------------------------------------------------------------
 # Criação (RN01, RN02, RN03, RN05, RN06, RN07)
 # ---------------------------------------------------------------------------
 
@@ -208,9 +228,9 @@ def create_loan(db: Session, user: User, data: LoanCreate, reference_date: date)
     if contact.archived:
         raise BusinessError("Este amigo está arquivado e não pode receber novos empréstimos.", rule="RN03")
 
+    # Datas passadas são aceitas (histórico real); futuras, não.
     loan_date = data.loan_date or reference_date
-    if loan_date > reference_date:
-        raise ValidationRuleError("A data de saída não pode ser posterior à data atual.")
+    _ensure_not_future(loan_date, reference_date, "do empréstimo")
 
     # RN05 — prazo padrão por categoria, sobrescrevível na criação.
     if data.due_date is not None:
@@ -310,10 +330,7 @@ def return_loan(db: Session, user: User, loan_id: int, data: LoanReturn, referen
         )
 
     return_date = data.return_date or reference_date
-    if return_date < loan.loan_date or return_date > reference_date:
-        raise ValidationRuleError(
-            "A data de devolução não pode ser anterior à data de saída nem posterior à data atual.", rule="RN13"
-        )
+    _ensure_within_loan(loan, return_date, reference_date, "devolução", rule="RN13")
 
     loan.status = "Encerrado"
     loan.return_date = return_date
@@ -374,19 +391,21 @@ def partial_return(
 # Declaração de perda (RN15, RN16)
 # ---------------------------------------------------------------------------
 
-def mark_lost(db: Session, user: User, loan_id: int, reference_date: date) -> LoanRead:
+def mark_lost(
+    db: Session, user: User, loan_id: int, reference_date: date, lost_date: date | None = None
+) -> LoanRead:
     loan = get_owned(db, Loan, loan_id, user.id, for_update=True)
     if loan.status not in OPEN_LOAN_STATUSES:
         raise BusinessError(
             f"Somente empréstimos Ativos ou Atrasados podem ser declarados como Perdidos (situação: {loan.status}).",
             rule="RN16",
         )
-    if reference_date < loan.loan_date:
-        raise ValidationRuleError("A data da perda não pode ser anterior à data de saída.", rule="RN16")
+    lost_date = lost_date or reference_date
+    _ensure_within_loan(loan, lost_date, reference_date, "perda", rule="RN16")
 
     # Manual, a qualquer momento — não exige os 30 dias de atraso da sugestão.
     loan.status = "Perdido"
-    loan.lost_date = reference_date
+    loan.lost_date = lost_date
     db.flush()  # trigger: objeto → Perdido; lembretes cancelados
 
     loan.item.status = "Perdido"

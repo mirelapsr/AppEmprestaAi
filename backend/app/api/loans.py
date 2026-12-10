@@ -1,7 +1,9 @@
 """Rotas de Empréstimos.
 
 Todas aceitam `simulated_date` (query): a ação é avaliada e registrada nessa
-data de referência em America/Sao_Paulo; sem ela, vale a data atual.
+data de referência em America/Sao_Paulo; sem ela, vale a data atual. Datas
+passadas valem sempre; futuras, só com DEMO_MODE. As datas do próprio registro
+(saída, devolução, perda) podem ser passadas, nunca posteriores à referência.
 """
 
 from typing import Annotated
@@ -10,7 +12,7 @@ from fastapi import APIRouter, Query, status
 
 from app.api.deps import CurrentUser, DbSession, RefDate
 from app.core.domain import LoanStatus
-from app.schemas.loans import LoanCreate, LoanPartialReturn, LoanRead, LoanRenew, LoanReturn
+from app.schemas.loans import LoanCreate, LoanLost, LoanPartialReturn, LoanRead, LoanRenew, LoanReturn
 from app.services import loans as service
 
 router = APIRouter(prefix="/loans", tags=["Empréstimos"])
@@ -67,5 +69,6 @@ def partial_return(loan_id: int, data: LoanPartialReturn, db: DbSession, user: C
 
 @router.patch("/{loan_id}/lost", response_model=LoanRead, responses=CONFLICT,
               summary="Declarar como Perdido (RN16)")
-def mark_lost(loan_id: int, db: DbSession, user: CurrentUser, ref: RefDate):
-    return service.mark_lost(db, user, loan_id, ref)
+def mark_lost(loan_id: int, db: DbSession, user: CurrentUser, ref: RefDate, data: LoanLost | None = None):
+    # Corpo opcional: sem `lost_date`, a perda é registrada na data de referência.
+    return service.mark_lost(db, user, loan_id, ref, data.lost_date if data else None)

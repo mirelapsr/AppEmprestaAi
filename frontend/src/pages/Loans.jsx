@@ -187,6 +187,8 @@ function NewLoanModal({ refDate, onClose, onDone }) {
   const contacts = useAsync((signal) => contactsApi.list({ selectable: true }, { signal }), []);
   const [itemId, setItemId] = useState("");
   const [contactId, setContactId] = useState("");
+  // Padrão: hoje. Pode voltar no tempo para registrar empréstimos antigos.
+  const [loanDate, setLoanDate] = useState(refDate);
   const [days, setDays] = useState("");
   const [description, setDescription] = useState("");
   const [touched, setTouched] = useState(false);
@@ -196,10 +198,23 @@ function NewLoanModal({ refDate, onClose, onDone }) {
   const daysValue = days === "" && defaultDays ? String(defaultDays) : days;
   const parsedDays = parseDays(daysValue);
 
+  const loanDateError = !loanDate
+    ? "Informe a data do empréstimo."
+    : loanDate > refDate
+      ? "A data do empréstimo não pode ser futura."
+      : null;
+  const dueDate = parsedDays && loanDate ? addDays(loanDate, parsedDays) : null;
+
   const { busy, error, run } = useSubmit(
     () =>
       loansApi.create(
-        { item_id: Number(itemId), contact_id: Number(contactId), days: parsedDays, description: description || null },
+        {
+          item_id: Number(itemId),
+          contact_id: Number(contactId),
+          loan_date: loanDate,
+          days: parsedDays,
+          description: description || null,
+        },
         refDate,
       ),
     onDone,
@@ -210,6 +225,7 @@ function NewLoanModal({ refDate, onClose, onDone }) {
         item: !itemId ? "Escolha um objeto disponível." : null,
         contact: !contactId ? "Escolha um amigo." : null,
         days: !parsedDays ? `Informe um prazo entre ${MIN_LOAN_DAYS} e ${MAX_LOAN_DAYS} dias.` : null,
+        loan_date: loanDateError,
       }
     : {};
   const fieldError = (name) => localErrors[name] || error?.fields?.[name === "item" ? "item_id" : name === "contact" ? "contact_id" : name];
@@ -217,7 +233,7 @@ function NewLoanModal({ refDate, onClose, onDone }) {
   const submit = (event) => {
     event.preventDefault();
     setTouched(true);
-    if (!itemId || !contactId || !parsedDays) return;
+    if (!itemId || !contactId || !parsedDays || loanDateError) return;
     run();
   };
 
@@ -229,7 +245,7 @@ function NewLoanModal({ refDate, onClose, onDone }) {
       as="form"
       onSubmit={submit}
       title="Novo empréstimo"
-      description={`Saída registrada em ${formatDate(refDate)}. O prazo padrão vem da categoria e pode ser ajustado.`}
+      description="Informe quando o objeto saiu (hoje ou uma data passada). O prazo padrão vem da categoria e pode ser ajustado."
       onClose={onClose}
       busy={busy}
       footer={<ModalFooter onClose={onClose} busy={busy} submitLabel="Registrar empréstimo" />}
@@ -309,6 +325,25 @@ function NewLoanModal({ refDate, onClose, onDone }) {
       </div>
 
       <div className="field">
+        <label className="field__label" htmlFor="loan-date">
+          Data do empréstimo
+        </label>
+        <input
+          id="loan-date"
+          className="input"
+          type="date"
+          max={refDate}
+          value={loanDate}
+          onChange={(e) => setLoanDate(e.target.value)}
+          aria-invalid={fieldError("loan_date") ? true : undefined}
+          aria-describedby="loan-date-msg"
+        />
+        <span id="loan-date-msg" className={fieldError("loan_date") ? "field__error" : "field__hint"}>
+          {fieldError("loan_date") || "Hoje ou uma data passada, para registrar empréstimos antigos."}
+        </span>
+      </div>
+
+      <div className="field">
         <label className="field__label" htmlFor="loan-days">
           Prazo em dias
         </label>
@@ -346,14 +381,15 @@ function NewLoanModal({ refDate, onClose, onDone }) {
         />
       </div>
 
-      {parsedDays ? (
+      {dueDate && !loanDateError ? (
         <p className="preview-line" aria-live="polite">
           <span>
-            Saída <b>{formatDate(refDate)}</b>
+            Saída <b>{formatDate(loanDate)}</b>
           </span>
           <span>
-            Devolução prevista <b>{formatDate(addDays(refDate, parsedDays))}</b> às 23:59
+            Devolução prevista <b>{formatDate(dueDate)}</b> às 23:59
           </span>
+          {dueDate < refDate ? <span>O prazo já passou: o empréstimo será registrado como Atrasado.</span> : null}
         </p>
       ) : null}
     </Modal>
@@ -451,7 +487,14 @@ function ReturnModal({ loan, refDate, onClose, onDone }) {
     () => loansApi.returnLoan(loan.id, { return_condition: condition, return_date: date }, refDate),
     onDone,
   );
-  const dateInvalid = !date || date < loan.loan_date || date > refDate;
+  const dateError = !date
+    ? "Informe a data da devolução."
+    : date > refDate
+      ? "A data da devolução não pode ser futura."
+      : date < loan.loan_date
+        ? `A data da devolução não pode ser anterior à data do empréstimo (${formatDate(loan.loan_date)}).`
+        : null;
+  const dateInvalid = Boolean(dateError);
   const confirm = useConfirmStep();
 
   return (
@@ -500,7 +543,7 @@ function ReturnModal({ loan, refDate, onClose, onDone }) {
           aria-describedby="return-date-msg"
         />
         <span id="return-date-msg" className={dateInvalid ? "field__error" : "field__hint"}>
-          Entre {formatDate(loan.loan_date)} e {formatDate(refDate)}.
+          {dateError || `Entre ${formatDate(loan.loan_date)} (empréstimo) e hoje.`}
         </span>
       </div>
 
@@ -590,20 +633,56 @@ function PartialReturnModal({ loan, refDate, onClose, onDone }) {
 }
 
 function LostModal({ loan, refDate, onClose, onDone }) {
-  const { busy, error, run } = useSubmit(() => loansApi.markLost(loan.id, refDate), onDone);
+  const [date, setDate] = useState(refDate);
+  const [touched, setTouched] = useState(false);
+  const { busy, error, run } = useSubmit(() => loansApi.markLost(loan.id, date, refDate), onDone);
+  const dateError = !date
+    ? "Informe a data da perda."
+    : date > refDate
+      ? "A data da perda não pode ser futura."
+      : date < loan.loan_date
+        ? `A data da perda não pode ser anterior à data do empréstimo (${formatDate(loan.loan_date)}).`
+        : null;
+  const showError = touched && dateError;
+
   return (
     <ConfirmModal
       title="Declarar como Perdido?"
       confirmLabel="Declarar como Perdido"
-      onConfirm={() => run()}
+      onConfirm={() => {
+        setTouched(true);
+        if (!dateError) run();
+      }}
       onClose={onClose}
       busy={busy}
       error={errorText(error)}
     >
       <p>
         <strong>{loan.item.name}</strong> não será devolvido por {loan.contact.name}. O empréstimo é encerrado como
-        Perdido em {formatDate(refDate)} e o objeto fica bloqueado até que você registre uma recuperação no acervo.
+        Perdido na data abaixo e o objeto fica bloqueado até que você registre uma recuperação no acervo.
       </p>
+      <div className="field">
+        <label className="field__label" htmlFor="lost-date">
+          Data da perda
+        </label>
+        <input
+          id="lost-date"
+          className="input"
+          type="date"
+          min={loan.loan_date}
+          max={refDate}
+          value={date}
+          onChange={(e) => {
+            setDate(e.target.value);
+            setTouched(true);
+          }}
+          aria-invalid={showError ? true : undefined}
+          aria-describedby="lost-date-msg"
+        />
+        <span id="lost-date-msg" className={showError ? "field__error" : "field__hint"}>
+          {showError || `Entre ${formatDate(loan.loan_date)} (empréstimo) e hoje.`}
+        </span>
+      </div>
       {loan.days_overdue > 0 ? <p>Atraso atual: {plural(loan.days_overdue, "dia", "dias")}.</p> : null}
     </ConfirmModal>
   );

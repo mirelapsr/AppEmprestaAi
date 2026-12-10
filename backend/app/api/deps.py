@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.dates import resolve_reference_date, today_local
+from app.core.errors import ValidationRuleError
 from app.core.security import decode_access_token
 from app.models.user import User
 
@@ -58,16 +59,15 @@ def reference_date(
         date | None,
         Query(
             description="Data de referência/simulada (AAAA-MM-DD) no calendário de America/Sao_Paulo. "
-            "Padrão: hoje em Brasília. Datas diferentes de hoje só valem com DEMO_MODE ligado.",
+            "Padrão: hoje em Brasília. Datas passadas valem sempre; datas futuras, só com DEMO_MODE.",
         ),
     ] = None,
 ) -> date:
-    # Fora do modo demo, a data simulada permitiria forjar ações retroativas/futuras.
-    if simulated_date is not None and not settings.DEMO_MODE and simulated_date != today_local():
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="A data simulada só está disponível no modo de demonstração.",
-        )
+    # A data de referência é o "hoje" das regras: nenhuma ação pode ser registrada
+    # depois dela. Datas passadas são legítimas (histórico real anterior ao uso do
+    # sistema); avançar para o futuro é recurso exclusivo da demonstração.
+    if simulated_date is not None and not settings.DEMO_MODE and simulated_date > today_local():
+        raise ValidationRuleError("A data do registro não pode ser futura.")
     return resolve_reference_date(simulated_date)
 
 

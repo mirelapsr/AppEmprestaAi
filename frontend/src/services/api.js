@@ -239,7 +239,8 @@ export const loansApi = {
   returnLoan: (id, data, ref) => api.patch(`/loans/${id}/return`, data, { params: withRef(ref) }),
   partialReturn: (id, description, ref) =>
     api.post(`/loans/${id}/partial-return`, { description }, { params: withRef(ref) }),
-  markLost: (id, ref) => api.patch(`/loans/${id}/lost`, undefined, { params: withRef(ref) }),
+  markLost: (id, lostDate, ref) =>
+    api.patch(`/loans/${id}/lost`, { lost_date: lostDate || null }, { params: withRef(ref) }),
 };
 
 export const historyApi = {

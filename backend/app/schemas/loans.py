@@ -53,6 +53,13 @@ class LoanReturn(BaseModel):
     return_date: date | None = Field(default=None, description="Data real da devolução. Padrão: data de referência.")
 
 
+class LoanLost(BaseModel):
+    lost_date: date | None = Field(
+        default=None,
+        description="Data em que a perda ocorreu (entre a saída e hoje). Padrão: data de referência.",
+    )
+
+
 class LoanPartialReturn(BaseModel):
     description: str = Field(
         min_length=3,

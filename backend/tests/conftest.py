@@ -167,6 +167,14 @@ def login_as(client, email: str) -> Api:
 
 
 @pytest.fixture
+def production(monkeypatch):
+    """API como em produção: DEMO_MODE desligado (sem simulação de datas futuras)."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "DEMO_MODE", False)
+
+
+@pytest.fixture
 def api(client) -> Api:
     return login_as(client, "dono@teste.com")
 

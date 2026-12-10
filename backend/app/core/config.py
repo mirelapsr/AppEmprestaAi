@@ -35,9 +35,9 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "uploads"
     MAX_UPLOAD_MB: int = Field(default=5, ge=1, le=20)
 
-    # Modo de demonstração: libera a data simulada (`simulated_date`) para
-    # testar prazos e lembretes. Desligado, a API só aceita a data de hoje,
-    # o que impede registrar ações retroativas ou futuras.
+    # Modo de demonstração: libera simular datas FUTURAS (`simulated_date`) para
+    # testar atrasos e lembretes. Datas passadas valem sempre (histórico real);
+    # desligado, a API só recusa datas posteriores a hoje.
     DEMO_MODE: bool = False
 
     # Limite de tentativas (em memória, por processo da API).
