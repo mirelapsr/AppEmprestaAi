@@ -90,6 +90,26 @@ O `seed.sql` calcula todas as datas a partir do dia em que é executado, então 
 - um amigo **arquivado** e outro **anonimizado (LGPD)**;
 - um objeto **arquivado**.
 
+### 5. Testes automatizados (backend)
+
+Os testes exercitam a API de ponta a ponta contra um PostgreSQL real, porque parte das regras vive nos triggers do `schema.sql`. Eles usam um **banco separado**, cujo nome precisa terminar em `_test`: o schema é recriado do zero a cada execução, então os testes se recusam a rodar em qualquer outro banco.
+
+Crie o banco de teste uma única vez:
+
+```powershell
+createdb -U postgres -O <usuario-do-DATABASE_URL> emprestaai_test
+```
+
+Depois, dentro de `backend/` e com o ambiente virtual ativo:
+
+```powershell
+pip install -r requirements-dev.txt
+$env:TEST_DATABASE_URL = "postgresql://<usuario>:<senha>@localhost:5432/emprestaai_test"   # Linux/macOS: export TEST_DATABASE_URL=...
+pytest
+```
+
+No GitHub, o workflow `.github/workflows/backend-tests.yml` roda a mesma suíte a cada push ou pull request que altere `backend/` ou `database/`, com um PostgreSQL próprio.
+
 ### Roteiro rápido para demonstrar as regras de negócio
 
 Algumas regras são **prevenidas** pela interface (o botão fica desabilitado ou a opção não aparece). As que dependem do servidor aparecem como aviso no topo do modal da ação, com a mensagem da API e a regra entre parênteses.
