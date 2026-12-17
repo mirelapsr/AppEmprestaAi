@@ -89,40 +89,48 @@ BEGIN
     ---------------------------------------------------------------------------
     -- 3. Objetos (items) — código '0001', '0002'... gerado pelo trigger
     ---------------------------------------------------------------------------
-    INSERT INTO items (user_id, name, category, description, conservation_state)
+    INSERT INTO items (user_id, name, category, description, conservation_state, photo_url)
     VALUES (v_user, 'Furadeira de Impacto 500W', 'Ferramentas',
-            'Acompanha maleta e jogo de brocas.', 'Bom')
+            'Acompanha maleta e jogo de brocas.', 'Bom',
+            'https://i.pinimg.com/736x/46/2e/fa/462efac9ca6c7c2ea48f520c995ae6ef.jpg')
     RETURNING id INTO i_furadeira;                                        -- 0001
 
-    INSERT INTO items (user_id, name, category, description, conservation_state)
+    INSERT INTO items (user_id, name, category, description, conservation_state, photo_url)
     VALUES (v_user, 'Livro Clean Code', 'Livros',
-            'Robert C. Martin, edição em português.', 'Bom')
+            'Robert C. Martin, edição em português.', 'Bom',
+            'https://tse2.mm.bing.net/th/id/OIP.NMKTx2Uv6WEy02UysYc_XwHaE8?r=0&w=600&h=400&rs=1&pid=ImgDetMain&o=7&rm=3')
     RETURNING id INTO i_cleancode;                                        -- 0002
 
     -- RN02: conjunto cadastrado como UMA unidade.
-    INSERT INTO items (user_id, name, category, is_set, set_size, description, conservation_state)
+    INSERT INTO items (user_id, name, category, is_set, set_size, description, conservation_state, photo_url)
     VALUES (v_user, 'Coleção Harry Potter 7 Livros', 'Livros', true, 7,
-            'Box com os 7 volumes (capa dura).', 'Bom')
+            'Box com os 7 volumes (capa dura).', 'Bom',
+            'https://i.pinimg.com/736x/47/84/6b/47846b2ba58431e59b07f2c91dfb114c.jpg')
     RETURNING id INTO i_hp;                                               -- 0003
 
-    INSERT INTO items (user_id, name, category, description, conservation_state)
-    VALUES (v_user, 'Jogo Catan', 'Jogos', 'Jogo base, todas as peças conferidas.', 'Novo')
+    INSERT INTO items (user_id, name, category, description, conservation_state, photo_url)
+    VALUES (v_user, 'Jogo Catan', 'Jogos', 'Jogo base, todas as peças conferidas.', 'Novo',
+            '/uploads/items/5882488e955944d4a6a422d628d8a774.webp')
     RETURNING id INTO i_catan;                                            -- 0004
 
-    INSERT INTO items (user_id, name, category, description, conservation_state)
-    VALUES (v_user, 'Notebook Velho', 'Eletrônicos', 'Notebook 14" com carregador.', 'Desgastado')
+    INSERT INTO items (user_id, name, category, description, conservation_state, photo_url)
+    VALUES (v_user, 'Notebook Velho', 'Eletrônicos', 'Notebook 14" com carregador.', 'Desgastado',
+            'https://cdn.awsli.com.br/300x300/502/502130/produto/275956656/d_877154-mlb76880866616_062024-o-8hjr8ngpoo.jpg')
     RETURNING id INTO i_notebook;                                         -- 0005
 
-    INSERT INTO items (user_id, name, category, conservation_state)
-    VALUES (v_user, 'Martelo', 'Ferramentas', 'Bom')
+    INSERT INTO items (user_id, name, category, conservation_state, photo_url)
+    VALUES (v_user, 'Martelo', 'Ferramentas', 'Bom',
+            'https://tse2.mm.bing.net/th/id/OIP.r_r8vV1rkPm7sL68QhkpxgHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')
     RETURNING id INTO i_martelo;                                          -- 0006
 
-    INSERT INTO items (user_id, name, category, description, conservation_state)
-    VALUES (v_user, 'Serra Tico-Tico', 'Ferramentas', 'Inclui 3 lâminas para madeira.', 'Bom')
+    INSERT INTO items (user_id, name, category, description, conservation_state, photo_url)
+    VALUES (v_user, 'Serra Tico-Tico', 'Ferramentas', 'Inclui 3 lâminas para madeira.', 'Bom',
+            'https://tse4.mm.bing.net/th/id/OIP.uKLKuHiGbft1yYDrSNjQ9QHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3')
     RETURNING id INTO i_serra;                                            -- 0007
 
     INSERT INTO items (user_id, name, category, conservation_state, photo_url)
-    VALUES (v_user, 'Jogo de Xadrez', 'Jogos', 'Novo', 'https://example.com/fotos/xadrez.jpg')
+    VALUES (v_user, 'Jogo de Xadrez', 'Jogos', 'Novo',
+            'https://i.pinimg.com/736x/9d/d9/f0/9dd9f0ff13aff54623593b5ba04247d2.jpg')
     RETURNING id INTO i_xadrez;                                           -- 0008
 
     -- RN03: objeto arquivado — permanece no inventário mas fora de novos empréstimos.

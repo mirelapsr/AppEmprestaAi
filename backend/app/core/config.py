@@ -6,14 +6,19 @@ from pathlib import Path
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# backend/.env — funciona independentemente do diretório de onde o uvicorn é chamado.
+# Caminhos absolutos: funcionam independentemente do diretório de onde o uvicorn é chamado.
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ENV_FILE = BACKEND_DIR / ".env"
+# .env.local na raiz do repositório: escrito por `neon deploy` / `neon env pull`
+# (DATABASE_URL com pooler, DATABASE_URL_UNPOOLED para migrações). Carregado
+# depois de backend/.env, então o banco do Neon prevalece quando o arquivo
+# existe. Variáveis de ambiente reais continuam tendo prioridade sobre ambos.
+NEON_ENV_FILE = BACKEND_DIR.parent / ".env.local"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=ENV_FILE,
+        env_file=(ENV_FILE, NEON_ENV_FILE),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
