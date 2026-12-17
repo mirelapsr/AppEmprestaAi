@@ -5,7 +5,17 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, Boolean, DateTime, FetchedValue, ForeignKey, Identity, Integer, Text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    FetchedValue,
+    ForeignKey,
+    Identity,
+    Integer,
+    LargeBinary,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -51,3 +61,17 @@ class Item(Base):
     @property
     def conservation_stars(self) -> int:
         return CONSERVATION_STARS.get(self.conservation_state, 1)
+
+
+class ItemPhoto(Base):
+    """Foto enviada pelo upload (tabela `item_photos`). Os bytes ficam no banco
+    para não depender do disco do servidor, que hospedagens como o Render apagam
+    a cada deploy. `Item.photo_url` aponta para `/uploads/items/<name>`."""
+
+    __tablename__ = "item_photos"
+
+    name: Mapped[str] = mapped_column(Text, primary_key=True)  # <uuid hex>.<ext>
+    item_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("items.id", ondelete="CASCADE"))
+    content_type: Mapped[str] = mapped_column(Text)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=FetchedValue())

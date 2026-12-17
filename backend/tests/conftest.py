@@ -18,7 +18,6 @@ Rodar (a partir de backend/):
 
 import itertools
 import os
-import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -34,7 +33,6 @@ if TEST_DATABASE_URL:
     # Variáveis de ambiente têm prioridade sobre backend/.env no pydantic-settings.
     os.environ["DATABASE_URL"] = TEST_DATABASE_URL
     os.environ.setdefault("SECRET_KEY", "chave-de-teste-" + "x" * 40)
-    os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="emprestaai-uploads-")
     # A maioria dos testes usa datas simuladas; test_demo_mode.py cobre o modo desligado.
     os.environ["DEMO_MODE"] = "true"
 
@@ -57,7 +55,7 @@ def _require_test_database() -> str:
     return TEST_DATABASE_URL
 
 
-TABLES = "reminders, history_adjustments, loan_renewals, loans, items, contacts, users"
+TABLES = "reminders, history_adjustments, loan_renewals, loans, item_photos, items, contacts, users"
 
 
 @pytest.fixture(scope="session")
