@@ -35,9 +35,8 @@ class Settings(BaseSettings):
     # Texto separado por vírgulas no .env; use `settings.cors_origins` como lista.
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
 
-    # Fotos enviadas pelo upload: gravadas em <UPLOAD_DIR>/items e servidas em /uploads.
-    # Caminho relativo é resolvido a partir de backend/.
-    UPLOAD_DIR: str = "uploads"
+    # Fotos enviadas pelo upload: guardadas no banco (tabela item_photos) e
+    # servidas em /uploads/items/<nome>. Tamanho máximo por foto, em MB.
     MAX_UPLOAD_MB: int = Field(default=5, ge=1, le=20)
 
     # Modo de demonstração: libera simular datas FUTURAS (`simulated_date`) para
@@ -58,11 +57,6 @@ class Settings(BaseSettings):
             if value.startswith(prefix):
                 return "postgresql+psycopg://" + value[len(prefix):]
         return value
-
-    @property
-    def upload_path(self) -> Path:
-        path = Path(self.UPLOAD_DIR)
-        return path if path.is_absolute() else BACKEND_DIR / path
 
     @property
     def cors_origins(self) -> list[str]:

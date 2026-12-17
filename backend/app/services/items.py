@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.dates import fmt, local_datetime
 from app.core.errors import BusinessError, ValidationRuleError
-from app.core.uploads import delete_local_photo, is_local_photo, save_item_photo
+from app.core.uploads import add_item_photo, delete_local_photo, is_local_photo
 from app.models import HistoryAdjustment, Item, Loan, User
 from app.schemas.history import AdjustmentRead
 from app.schemas.items import ItemCardEntry, ItemCreate, ItemDetail, ItemRead, ItemRecover, ItemUpdate
@@ -118,25 +118,21 @@ def update_item(db: Session, user: User, item_id: int, data: ItemUpdate) -> Item
     # objeto Inutilizado para novos empréstimos (RN14).
     old_photo = item.photo_url
     _apply_fields(item, data)
-    commit(db)
     if old_photo != data.photo_url:
-        delete_local_photo(old_photo)  # trocou por URL ou removeu: apaga o arquivo antigo
+        delete_local_photo(db, old_photo)  # trocou por URL ou removeu: apaga a foto enviada
+    commit(db)
     db.refresh(item)
     return ItemRead.model_validate(item)
 
 
 def set_item_photo(db: Session, user: User, item_id: int, stream, content_type: str | None) -> ItemRead:
-    """Grava a imagem enviada e a associa ao objeto (substitui a foto anterior)."""
+    """Grava a imagem enviada e a associa ao objeto (substitui a foto anterior).
+    Tudo numa transação: se o banco recusar, nada muda."""
     item = get_owned(db, Item, item_id, user.id, for_update=True)
-    new_photo = save_item_photo(stream, content_type)
     old_photo = item.photo_url
-    item.photo_url = new_photo
-    try:
-        commit(db)
-    except Exception:
-        delete_local_photo(new_photo)  # não deixa arquivo órfão se o banco recusar
-        raise
-    delete_local_photo(old_photo)
+    item.photo_url = add_item_photo(db, item.id, stream, content_type)
+    delete_local_photo(db, old_photo)
+    commit(db)
     db.refresh(item)
     return ItemRead.model_validate(item)
 
@@ -146,8 +142,8 @@ def remove_item_photo(db: Session, user: User, item_id: int) -> ItemRead:
     old_photo = item.photo_url
     if old_photo is not None:
         item.photo_url = None
+        delete_local_photo(db, old_photo)
         commit(db)
-        delete_local_photo(old_photo)
     db.refresh(item)
     return ItemRead.model_validate(item)
 
@@ -231,7 +227,5 @@ def delete_item(db: Session, user: User, item_id: int) -> None:
             rule="RN03",
             action="archive",
         )
-    photo = item.photo_url
-    db.delete(item)
+    db.delete(item)  # a foto enviada sai junto (item_photos ... ON DELETE CASCADE)
     commit(db)
-    delete_local_photo(photo)

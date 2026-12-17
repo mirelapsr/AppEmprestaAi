@@ -3,17 +3,17 @@
     uvicorn app.main:app --reload
 """
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.api import auth, contacts, history_reminders, items, loans
+from app.api.deps import DbSession
 from app.core.config import settings
 from app.core.database import engine
 from app.core.errors import register_exception_handlers
-from app.core.uploads import items_dir
+from app.core.uploads import get_photo
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -33,7 +33,11 @@ async def harden_uploads(request: Request, call_next):
     if request.url.path.startswith("/uploads/"):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
-        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # nome único (UUID)
+        if response.status_code == status.HTTP_200_OK:
+            # Nome único (UUID): a foto nunca muda. Erros (404) não entram em cache.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -68,9 +72,21 @@ def public_config() -> dict[str, bool]:
     return {"demo_mode": settings.DEMO_MODE}
 
 
-# Fotos de objetos: backend/uploads/items/<uuid>.<ext> → /uploads/items/<uuid>.<ext>
-items_dir()  # garante a pasta antes de montar
-app.mount("/uploads", StaticFiles(directory=settings.upload_path, check_dir=True), name="uploads")
+@app.get(
+    "/uploads/items/{name}",
+    tags=["Objetos"],
+    summary="Foto enviada de um objeto",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}, "image/png": {}, "image/webp": {}}}, 404: {}},
+)
+def item_photo(name: str, db: DbSession) -> Response:
+    """Fotos enviadas ficam no banco (tabela item_photos), não no disco do servidor,
+    para sobreviverem a deploys/reinícios. O nome é um UUID impossível de adivinhar."""
+    photo = get_photo(db, name)
+    if photo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    return Response(content=photo.data, media_type=photo.content_type)
+
 
 app.include_router(auth.router)
 app.include_router(items.router)

@@ -21,6 +21,7 @@ DROP TABLE IF EXISTS reminders            CASCADE;
 DROP TABLE IF EXISTS history_adjustments  CASCADE;
 DROP TABLE IF EXISTS loan_renewals        CASCADE;
 DROP TABLE IF EXISTS loans                CASCADE;
+DROP TABLE IF EXISTS item_photos          CASCADE;
 DROP TABLE IF EXISTS items                CASCADE;
 DROP TABLE IF EXISTS contacts             CASCADE;
 DROP TABLE IF EXISTS users                CASCADE;
@@ -172,6 +173,20 @@ CREATE TABLE items (
 CREATE INDEX ix_items_user_id     ON items (user_id);
 CREATE INDEX ix_items_user_status ON items (user_id, status);
 CREATE INDEX ix_items_category    ON items (user_id, category);
+
+-- Fotos enviadas pelo upload. Os bytes ficam no banco, não no disco do servidor
+-- da API: em hospedagens como o Render o disco é apagado a cada deploy/reinício.
+-- items.photo_url guarda '/uploads/items/<name>'; a API serve a foto nesse caminho.
+-- Excluir o objeto apaga a foto (CASCADE).
+CREATE TABLE item_photos (
+    name          text        PRIMARY KEY CHECK (name ~ '^[0-9a-f]{32}\.(jpg|png|webp)$'),
+    item_id       bigint      NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    content_type  text        NOT NULL CHECK (content_type IN ('image/jpeg', 'image/png', 'image/webp')),
+    data          bytea       NOT NULL CHECK (octet_length(data) BETWEEN 1 AND 20971520),  -- até 20 MB
+    created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX ix_item_photos_item_id ON item_photos (item_id);
 
 -- =============================================================================
 -- 4. loans — entidade Empréstimo
