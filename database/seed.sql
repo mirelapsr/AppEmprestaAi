@@ -110,7 +110,7 @@ BEGIN
 
     INSERT INTO items (user_id, name, category, description, conservation_state, photo_url)
     VALUES (v_user, 'Jogo Catan', 'Jogos', 'Jogo base, todas as peças conferidas.', 'Novo',
-            'https://photos.enjoei.com.br/catan-jogo-de-tabuleiro/1200xN/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy84MTQwMjUwL2VmOTQwOThlZWEwNmUxNTUxMjBjNTM3ZTU3Mzk5NDBiLmpwZw')
+            '/uploads/items/5882488e955944d4a6a422d628d8a774.webp')
     RETURNING id INTO i_catan;                                            -- 0004
 
     INSERT INTO items (user_id, name, category, description, conservation_state, photo_url)
