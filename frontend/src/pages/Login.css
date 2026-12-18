@@ -240,6 +240,13 @@
 .password__toggle:hover { color: var(--rosewood); }
 .password__toggle:focus-visible { outline-offset: -3px; }
 
+/* Edge/IE desenham um olho próprio dentro do campo de senha assim que há texto,
+   duplicando o botão acima. Só o nosso fica (ele também controla "Confirmar senha"). */
+.login input[type="password"]::-ms-reveal,
+.login input[type="password"]::-ms-clear {
+  display: none;
+}
+
 /* --- Credenciais de desenvolvimento ------------------------------------ */
 
 .login__dev {
