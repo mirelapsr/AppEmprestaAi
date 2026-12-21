@@ -57,6 +57,8 @@
   /* Profundidade: sombra suave com deslocamento (papel sobre a mesa) */
   --shadow-card: 0 12px 30px rgba(74, 44, 42, 0.08);
   --shadow-lift: 0 18px 44px rgba(74, 44, 42, 0.14);
+  --shadow-photo: 0 3px 8px rgba(74, 44, 42, 0.16);
+  --empty-bg: rgba(255, 253, 248, 0.65); /* estado vazio sobre o papel */
 
   /* Movimento */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -64,6 +66,45 @@
   --dur-stamp: 420ms;
 
   /* Layout */
-  --shell-max: 1240px;
   --gutter: clamp(16px, 3vw, 36px);
+}
+
+/*
+ * Tema escuro — "papel à luz do abajur". Opt-in: só vale quando a pessoa
+ * escolhe no botão do cabeçalho (data-theme="dark" no <html>); o padrão é
+ * sempre o claro, independentemente da preferência do sistema.
+ * Os papéis dos tokens se mantêm: --ink continua sendo o texto, --bg-cream o
+ * fundo (e o texto sobre preenchimentos de --rosewood/--rosewood-dark/--ink),
+ * por isso os acentos ficam claros aqui e o texto sobre eles fica escuro.
+ * Contraste (WCAG AA) sobre o fundo #1E1615:
+ *   ink 14.5:1 · rosewood 8.0:1 · rosewood-dark 11.4:1 · muted 8.3:1
+ *   fundo sobre rosewood (botões) 8.0:1 · tinta sobre blush 9.0:1.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-cream: #1E1615;
+  --ink: #F3E6D3;
+  --rosewood: #E49AA6;
+  --blush: #5A2F38;
+  --rosewood-decor: #9C5A63;
+  --rosewood-dark: #F5C2CB;
+  --line: #4A3B36;
+
+  --paper-card: #2A201E;
+  --paper-deep: #352927;
+  --muted: #BFAEA4;
+  --field-border: #85706A;
+  --rose-wash: #3A2228;
+  --rosewood-hover: #EDB0BA;
+  --rosewood-darker: #FAD6DC;
+  --blush-hover: #6B3842;
+  --paper-muted: #241B1A;
+  --paper-tab: #3A2E2A;
+  --paper-shelf: #2A201E;
+
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 18px 44px rgba(0, 0, 0, 0.5);
+  --shadow-photo: 0 3px 8px rgba(0, 0, 0, 0.45);
+  --empty-bg: rgba(42, 32, 30, 0.65);
 }

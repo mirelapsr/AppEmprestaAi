@@ -6,6 +6,7 @@ import BrandMark from "./BrandMark.jsx";
 import Icon from "./Icon.jsx";
 import ReminderBar from "./ReminderBar.jsx";
 import SimulatedDateControl from "./SimulatedDateControl.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import "./Layout.css";
 
 export const NAV_ITEMS = [
@@ -51,10 +52,13 @@ export default function Layout() {
                   {user?.name}
                 </span>
               </span>
-              <button type="button" className="button button--ghost button--small" onClick={handleLogout}>
-                <Icon name="logout" size={15} />
-                Sair
-              </button>
+              <span className="account__actions">
+                <ThemeToggle />
+                <button type="button" className="button button--ghost button--small" onClick={handleLogout}>
+                  <Icon name="logout" size={15} />
+                  Sair
+                </button>
+              </span>
             </div>
           </header>
 

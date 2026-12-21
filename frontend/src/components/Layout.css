@@ -14,9 +14,10 @@
 }
 .skip-link:focus { top: var(--space-3); color: var(--bg-cream); }
 
+/* Full-width em todas as resoluções: o shell ocupa a largura toda da janela;
+   só o respiro lateral (--gutter) evita que o texto cole na borda. */
 .shell {
-  max-width: var(--shell-max);
-  margin: 0 auto;
+  width: 100%;
   padding: var(--space-6) var(--gutter) var(--space-12);
 }
 
@@ -153,6 +154,18 @@
   line-height: 1.25;
   white-space: normal;
   overflow-wrap: break-word;
+}
+
+.account__actions { display: flex; align-items: center; gap: 4px; }
+
+/* Botão de tema: só o ícone (sol/lua); o rótulo fica para leitores de tela. */
+.theme-toggle__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* --- Barra de lembretes ------------------------------------------------------ */
