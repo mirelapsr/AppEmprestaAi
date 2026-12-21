@@ -90,7 +90,7 @@
 
 .empty__actions { margin-top: var(--space-4); }
 
-/* --- Grade de fichas: 3 / 2 / 1 por linha --------------------------------------- */
+/* --- Grade de fichas: 5 / 4 / 3 / 2 / 1 por linha ------------------------------- */
 
 .card-grid {
   display: grid;
@@ -100,6 +100,13 @@
   padding-top: var(--space-3); /* espaço para o prendedor que ultrapassa o topo */
 }
 
+/* Com o shell full-width, telas largas ganham colunas em vez de fichas esticadas. */
+@media (min-width: 1600px) {
+  .card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 2400px) {
+  .card-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 @media (max-width: 1080px) {
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -188,7 +195,7 @@
   padding: 5px;
   background: var(--bg-cream);
   border: 1px solid var(--line);
-  box-shadow: 0 3px 8px rgba(74, 44, 42, 0.16);
+  box-shadow: var(--shadow-photo);
 }
 .clipped-photo--empty { border-style: dashed; border-color: var(--field-border); box-shadow: none; }
 .clipped-photo__frame {

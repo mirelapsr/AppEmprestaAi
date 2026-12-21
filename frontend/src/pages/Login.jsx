@@ -4,6 +4,7 @@ import BrandMark from "../components/BrandMark.jsx";
 import Icon from "../components/Icon.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import SafeImage from "../components/SafeImage.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import "./Login.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -154,6 +155,7 @@ export default function Login() {
             <p className="login__name">Empresta Aí</p>
             <p className="login__tagline">Saiba sempre com quem estão as suas coisas.</p>
           </div>
+          <ThemeToggle className="login__theme" />
         </header>
 
         <main className="login-card">

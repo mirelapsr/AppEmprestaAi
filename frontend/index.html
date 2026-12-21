@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FFF7E6" />
+    <script>
+      // Aplica o tema salvo antes da primeira pintura (evita o "flash" claro).
+      // Padrão: claro. O escuro só vale se a pessoa o escolheu no botão.
+      try {
+        if (localStorage.getItem("emprestaai.theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#1E1615";
+        }
+      } catch (e) {}
+    </script>
     <meta name="description" content="Empresta Aí — controle dos objetos que você empresta aos amigos." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

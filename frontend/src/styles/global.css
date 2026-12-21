@@ -14,6 +14,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Fundo também no html e no #root: sem faixas de outra cor em nenhuma largura. */
+  background: var(--bg-cream);
   scrollbar-color: var(--rosewood-decor) var(--paper-deep);
 }
 
@@ -29,6 +31,8 @@ body {
   overflow-x: hidden;
   caret-color: var(--rosewood);
 }
+
+#root { min-height: 100vh; background: var(--bg-cream); }
 
 ::selection {
   background: var(--blush);
@@ -203,7 +207,7 @@ button { cursor: pointer; }
   padding: var(--space-8) var(--space-5);
   text-align: center;
   color: var(--muted);
-  background: rgba(255, 253, 248, 0.65);
+  background: var(--empty-bg);
   font-size: var(--text-sm);
 }
 .empty__title {
