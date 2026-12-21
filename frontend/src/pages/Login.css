@@ -25,7 +25,8 @@
   position: relative;
   display: block;
   overflow: hidden;
-  /* Mesmo creme do fundo da ilustração: imagem e coluna viram uma superfície só */
+  /* Mesmo creme do fundo da ilustração: imagem e coluna viram uma superfície só
+     (nos dois temas: --paper-shelf não muda no escuro). */
   background: var(--paper-shelf);
   border-bottom: 1px solid var(--ink);
 }
@@ -331,6 +332,3 @@
   .login-card__tab { padding: 8px 14px; font-size: var(--text-sm); }
   .login__dev-fill { min-height: 44px; padding: 6px 14px; }
 }
-
-/* Tema escuro: a ilustração (fundo creme) fica um pouco mais baixa para não ofuscar. */
-:root[data-theme="dark"] .login__art-img { filter: brightness(0.85); }

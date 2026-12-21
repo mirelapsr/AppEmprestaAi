@@ -101,7 +101,8 @@
   --blush-hover: #6B3842;
   --paper-muted: #241B1A;
   --paper-tab: #3A2E2A;
-  --paper-shelf: #2A201E;
+  /* --paper-shelf não muda: a coluna da ilustração do login continua no
+     off-white do fundo da imagem, emendando com ela também no tema escuro. */
 
   --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.35);
   --shadow-lift: 0 18px 44px rgba(0, 0, 0, 0.5);
