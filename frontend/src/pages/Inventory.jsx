@@ -766,6 +766,7 @@ export default function Inventory() {
 
       <ListState
         loading={items.loading && !items.data}
+        skeleton="item"
         error={!items.data ? items.error : null}
         empty={items.data && list.length === 0}
         emptyTitle={filtered ? "Nenhum objeto encontrado" : "Seu acervo está vazio"}

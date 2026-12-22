@@ -7,6 +7,7 @@ import { formatDate, formatWeekday } from "../lib/dates.js";
 import { plural } from "../lib/domain.js";
 import { useAsync } from "../lib/useAsync.js";
 import { contactsApi, historyApi, itemsApi } from "../services/api.js";
+import { LedgerSkeleton } from "../components/Skeleton.jsx";
 import "./History.css";
 
 const EVENT_TYPES = [
@@ -157,7 +158,7 @@ export default function History() {
         </p>
       ) : null}
 
-      {history.loading && !history.data ? <div className="ledger ledger--loading" aria-busy="true" /> : null}
+      {history.loading && !history.data ? <LedgerSkeleton /> : null}
 
       {history.error && !history.data ? (
         <div className="empty" role="alert">

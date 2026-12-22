@@ -128,7 +128,6 @@
   border: 1px solid var(--line);
   box-shadow: var(--shadow-card);
 }
-.ficha--skeleton { min-height: 360px; background: var(--paper-deep); box-shadow: none; animation: pulse 1.4s var(--ease-out) infinite alternate; }
 .ficha--muted { background: var(--paper-muted); }
 
 .ficha-number {

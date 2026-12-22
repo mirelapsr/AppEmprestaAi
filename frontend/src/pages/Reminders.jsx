@@ -4,6 +4,7 @@ import Icon from "../components/Icon.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { useReminders } from "../contexts/RemindersContext.jsx";
 import { formatDate, formatTime, formatWeekday } from "../lib/dates.js";
+import { RemindersSkeleton } from "../components/Skeleton.jsx";
 import "./Reminders.css";
 
 const TYPES = {
@@ -111,7 +112,7 @@ export default function Reminders() {
         </p>
       ) : null}
 
-      {loading && !data ? <div className="reminders-grid reminders-grid--loading" aria-busy="true" /> : null}
+      {loading && !data ? <RemindersSkeleton /> : null}
 
       {error && !data ? (
         <div className="empty" role="alert">

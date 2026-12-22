@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useReminders } from "../contexts/RemindersContext.jsx";
 import { formatDate, formatTime } from "../lib/dates.js";
 import Icon from "./Icon.jsx";
+import "./Skeleton.css";
 
 const MAX_VISIBLE = 3;
 
@@ -13,7 +14,7 @@ export default function ReminderBar() {
   const [enableError, setEnableError] = useState(null);
 
   if (loading && !data) {
-    return <div className="reminder-bar reminder-bar--placeholder" aria-hidden="true" />;
+    return <div className="reminder-bar reminder-bar--placeholder skeleton" aria-hidden="true" />;
   }
 
   if (error && !data) {

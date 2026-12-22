@@ -768,6 +768,7 @@ export default function Loans() {
 
       <ListState
         loading={loans.loading && !loans.data}
+        skeleton="loan"
         error={!loans.data ? loans.error : null}
         empty={loans.data && list.length === 0}
         emptyTitle={hasQuery ? "Nenhum empréstimo encontrado" : "Nenhum empréstimo registrado"}
