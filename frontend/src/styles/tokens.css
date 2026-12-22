@@ -59,6 +59,8 @@
   --shadow-lift: 0 18px 44px rgba(74, 44, 42, 0.14);
   --shadow-photo: 0 3px 8px rgba(74, 44, 42, 0.16);
   --empty-bg: rgba(255, 253, 248, 0.65); /* estado vazio sobre o papel */
+  --skeleton-base: var(--paper-deep);     /* blocos de carregamento */
+  --skeleton-shine: rgba(255, 253, 248, 0.75);
 
   /* Movimento */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -108,4 +110,5 @@
   --shadow-lift: 0 18px 44px rgba(0, 0, 0, 0.5);
   --shadow-photo: 0 3px 8px rgba(0, 0, 0, 0.45);
   --empty-bg: rgba(42, 32, 30, 0.65);
+  --skeleton-shine: rgba(243, 230, 211, 0.07);
 }

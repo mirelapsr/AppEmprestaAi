@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext.jsx";
-import BrandMark from "./BrandMark.jsx";
+import { ShellSkeleton } from "./Skeleton.jsx";
 
 /** Exige sessão válida (GET /auth/me) antes de renderizar as telas internas. */
 export default function ProtectedRoute() {
@@ -8,14 +8,9 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (status === "loading") {
-    return (
-      <div className="page-loading" role="status">
-        <span className="page-loading__mark">
-          <BrandMark />
-        </span>
-        Conferindo sua sessão…
-      </div>
-    );
+    // Esqueleto do app inteiro: no cold start da API a conferência pode levar
+    // alguns segundos, e o layout já aparece no lugar certo.
+    return <ShellSkeleton />;
   }
 
   if (status !== "authenticated") {

@@ -56,7 +56,6 @@
   background: var(--paper-card);
   box-shadow: var(--shadow-card);
 }
-.ledger--loading { min-height: 280px; background: var(--paper-deep); box-shadow: none; }
 .ledger__count {
   padding: 10px var(--space-5);
   border-bottom: 3px double var(--rosewood-decor);

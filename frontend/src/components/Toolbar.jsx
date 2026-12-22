@@ -1,4 +1,5 @@
 import Icon from "./Icon.jsx";
+import { CardGridSkeleton } from "./Skeleton.jsx";
 
 /** Campo de busca com ícone e rótulo acessível. */
 export function SearchField({ id, label, value, onChange, placeholder }) {
@@ -59,16 +60,8 @@ export function FilterSelect({ id, label, value, onChange, children }) {
 }
 
 /** Carregando / erro / vazio para as grades de fichas. Retorna null quando há conteúdo. */
-export function ListState({ loading, error, empty, emptyTitle, emptyText, onRetry }) {
-  if (loading) {
-    return (
-      <div className="card-grid" aria-busy="true" aria-label="Carregando">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="ficha ficha--skeleton" />
-        ))}
-      </div>
-    );
-  }
+export function ListState({ loading, skeleton = "item", error, empty, emptyTitle, emptyText, onRetry }) {
+  if (loading) return <CardGridSkeleton variant={skeleton} />;
   if (error) {
     return (
       <div className="empty" role="alert">

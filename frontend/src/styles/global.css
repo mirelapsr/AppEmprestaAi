@@ -262,19 +262,7 @@ button { cursor: pointer; }
   clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
 }
 
-/* Carregamento de página inteira */
-.page-loading {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  gap: var(--space-3);
-  align-content: center;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-.page-loading__mark { animation: pulse 1.4s var(--ease-out) infinite alternate; }
-
-@keyframes pulse { from { opacity: 0.35; } to { opacity: 1; } }
+/* Carregamento: ver components/Skeleton.css */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

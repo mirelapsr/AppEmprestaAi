@@ -427,6 +427,7 @@ export default function Contacts() {
 
       <ListState
         loading={contacts.loading && !contacts.data}
+        skeleton="contact"
         error={!contacts.data ? contacts.error : null}
         empty={contacts.data && list.length === 0}
         emptyTitle={debounced || filter !== "active" ? "Nenhum contato encontrado" : "Nenhum contato cadastrado"}

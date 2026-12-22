@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Skeleton loading — blocos com brilho suave enquanto a API responde
+   (inclusive no cold start do Render). As dimensões vêm das classes reais
+   de cada componente; aqui só o bloco, o brilho e pequenos ajustes.
+   ========================================================================== */
+
+.skeleton {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(90deg, transparent 0%, var(--skeleton-shine) 50%, transparent 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Movimento reduzido: bloco estático, sem brilho correndo. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; background-image: none; }
+}
+
+/* Pilhas de linhas (título + detalhe) */
+.skeleton-stack { display: grid; gap: 6px; align-content: start; }
+
+.skeleton--title { margin-top: var(--space-2); }
+.skeleton--line { margin-top: 6px; }
+
+/* Botões das fichas: mesma altura dos reais (44px) */
+.skeleton--button { width: 100%; height: 44px; }
+
+/* Ficha esqueleto: o papel e as pautas são os reais; só sem interação. */
+.ficha--skeleton { pointer-events: none; user-select: none; }
+.ficha--skeleton .ficha-lines li { display: flex; align-items: center; }
+.skeleton-photo .binder-clip { display: none; }
+.skeleton-photo .clipped-photo__frame { display: block; }
+
+/* Selo do tipo no histórico: só o contorno, em tom de pauta. */
+.ledger__type.ledger__type--skeleton { border-color: var(--line); padding: 6px 8px; }
+
+/* Shell enquanto a sessão é conferida */
+.skeleton-account { grid-column: -2 / -1; justify-self: end; }
+.skeleton-tab { width: 120px; height: 40px; margin-bottom: 4px; }
+
+@media (max-width: 720px) {
+  .skeleton-tab { width: 100%; height: 44px; margin-bottom: 0; }
+  .tabs .skeleton-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
